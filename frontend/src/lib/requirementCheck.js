@@ -49,6 +49,7 @@ export function passesRequirement(req, userScores) {
 
 /** 第一階段學測／英聽檢定是否全部通過。 */
 export function passesStage1Requirements(dept, userScores) {
+  if (dept?.phase === 'prospectus') return false;
   if (!dept?.requirements?.length) return true;
   return dept.requirements.every((req) => passesRequirement(req, userScores));
 }
@@ -122,7 +123,7 @@ export function evaluateStage1Requirements(
   userScores,
   { year, referenceYear, gsatStats, referenceRequirements = [] }
 ) {
-  if (!hasAnyUserScore(userScores)) return null;
+  if (dept?.phase === 'prospectus' || !hasAnyUserScore(userScores)) return null;
   if (!dept?.requirements?.length) return true;
 
   return dept.requirements.every((req) =>

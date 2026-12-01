@@ -1,5 +1,21 @@
 # StarTracker：歷年繁星推薦數據分析與落點分析平台
 
+## 116 學年度校系分則
+
+本機版本以 116 為預設學年。首頁顯示簡章列出的招生管道，校系詳情可查校排門檻、學測與英聽檢定、術科、比序、官方備註及分則連結。五標級分與分發結果待公布。下方課程報告記錄 106–115 歷年版。
+
+放榜前使用獨立的官方 HTML 匯入流程。先確認對應年度的六欄 mapping 已放在 `data/mappings/`，再執行：
+
+```sh
+python3 scripts/import_prospectus.py 115 --audit-only
+python3 scripts/import_prospectus.py 116
+python3 scripts/build_manifest.py --all
+python3 scripts/copy_to_public.py --year 116
+```
+
+匯入時先核對官方九份學群列表，再檢查各校排門檻及每份分則。原始網頁快取位於 `data/prospectus_cache/<年度>/`。若要核對官網的新修訂，可用 `--cache <新的空目錄>` 留存另一份快照。歷年錄取表仍使用原本的 PDF 管線。
+
+
 ## Proposal Report
 
 ### 動機與目標

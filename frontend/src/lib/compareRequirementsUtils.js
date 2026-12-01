@@ -74,6 +74,7 @@ export const QUOTA_ROW_CELL_CLASS =
 export function formatQuotaAdmittedLine(data) {
   if (!data) return null;
   const quota = data.quota != null && data.quota !== '' ? data.quota : '—';
+  if (data.phase === 'prospectus') return `名額 ${quota} · 結果待公布`;
   const admitted =
     data.admitted_total ?? data.admitted ?? '—';
   return `名額 ${quota} · 錄取 ${admitted}`;

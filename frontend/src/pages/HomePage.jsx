@@ -188,8 +188,9 @@ export default function HomePage({ starData, compare }) {
 
   const unknownGroupPct = manifestStats?.[referenceYear]?.unknown_group_pct ?? 0;
 
+  const prospectusOnly = yearCache[referenceYear]?.[0]?.phase === 'prospectus' || manifestStats?.[referenceYear]?.phase === 'prospectus';
   const qualFilterActive =
-    qualFilterEnabled && hasAnyUserScore(userScores);
+    !prospectusOnly && qualFilterEnabled && hasAnyUserScore(userScores);
 
   const selectedFilterItemCount =
     selectedGroupIds.size +
@@ -199,15 +200,14 @@ export default function HomePage({ starData, compare }) {
     (quotaFilter !== QUOTA_FILTER_ALL ? 1 : 0);
 
   const getDeptForReferenceYear = useCallback(
-    (entry) =>
-      findDeptInYear(yearCache[referenceYear], entry.displayDept) ??
-      getDisplayDeptForYear(entry, referenceYear),
-    [yearCache, referenceYear]
+    (entry) => entry.byYear[referenceYear],
+    [referenceYear]
   );
 
   const browseFilteredIndex = useMemo(() => {
     const term = searchTerm.trim();
     return departmentIndex.filter((entry) => {
+      if (prospectusOnly && !entry.byYear[referenceYear]) return false;
       if (presenceYear !== PRESENCE_FILTER_ALL && !entry.byYear[presenceYear]) {
         return false;
       }
@@ -238,6 +238,8 @@ export default function HomePage({ starData, compare }) {
     });
   }, [
     departmentIndex,
+    prospectusOnly,
+    referenceYear,
     searchTerm,
     selectedGroupIds,
     presenceYear,
@@ -340,7 +342,7 @@ export default function HomePage({ starData, compare }) {
             </select>
           </label>
           <p className="text-xs text-gray-400">
-            主表顯示的代碼、學群、名額以此學年簡章為準；若該系該年沒有招生，則改用最近有資料的學年。
+            {prospectusOnly ? "主表僅顯示該學年度簡章列出的招生名額。" : "主表優先顯示對照年度資料，缺少時採用最近有資料的學年。"}
           </p>
         </div>
       </div>
@@ -415,7 +417,11 @@ export default function HomePage({ starData, compare }) {
       </div>
 
       <div className="mb-6">
-        <ScoreInputPanel
+        {prospectusOnly ? (
+          <p className="rounded-xl bg-violet-50 px-4 py-3 text-sm text-violet-900">
+            {referenceYear} 學年度可查詢簡章檢定標準、校排名次門檻及比序項目。各科五標級分待公布後開放成績篩選。
+          </p>
+        ) : <ScoreInputPanel
           userScores={userScores}
           onChange={setUserScores}
           qualFilterEnabled={qualFilterEnabled}
@@ -424,7 +430,7 @@ export default function HomePage({ starData, compare }) {
           passCount={qualPassCount}
           totalCount={browseFilteredIndex.length}
           qualFilterActive={qualFilterActive}
-        />
+        />}
       </div>
 
       {unknownGroupPct > 0 && (

@@ -1,5 +1,5 @@
-export const DEFAULT_YEARS = Array.from({ length: 10 }, (_, i) => String(115 - i));
-export const DEFAULT_REFERENCE_YEAR = '115';
+export const DEFAULT_YEARS = Array.from({ length: 11 }, (_, i) => String(116 - i));
+export const DEFAULT_REFERENCE_YEAR = '116';
 export const PRESENCE_FILTER_ALL = '全部';
 
 /** 主表名額類型篩選 */

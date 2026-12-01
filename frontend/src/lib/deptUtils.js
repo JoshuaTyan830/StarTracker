@@ -137,6 +137,7 @@ export function buildSchoolNameRegistry(
 export function resolveSchoolName(schoolId, schoolNameRegistry, entry, referenceYear) {
   if (!schoolId) return '未知學校';
   return (
+    entry?.byYear?.[referenceYear]?.school_name ||
     schoolNameRegistry.get(schoolId) ||
     resolveSchoolNameFromEntry(entry, referenceYear) ||
     LEGACY_SCHOOL_NAMES[schoolId] ||

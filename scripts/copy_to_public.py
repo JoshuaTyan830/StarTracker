@@ -3,7 +3,7 @@ import argparse
 import shutil
 from pathlib import Path
 
-from pipeline_config import ALL_YEARS, GSAT_STATS_FILE, PUBLIC_DATA, STARS_DIR, v2_path
+from pipeline_config import PUBLISHED_YEARS, GSAT_STATS_FILE, PUBLIC_DATA, STARS_DIR, v2_path
 
 
 def copy_public(years: list[str]) -> None:
@@ -33,10 +33,10 @@ def copy_public(years: list[str]) -> None:
 def main():
     parser = argparse.ArgumentParser(description="Copy data to frontend/public/data")
     parser.add_argument("--year", help="Academic year")
-    parser.add_argument("--all", action="store_true", help="Copy all years 106-115")
+    parser.add_argument("--all", action="store_true", help="Copy all years 106-116")
     args = parser.parse_args()
 
-    years = ALL_YEARS if args.all else ([args.year] if args.year else ALL_YEARS)
+    years = PUBLISHED_YEARS if args.all else ([args.year] if args.year else PUBLISHED_YEARS)
     copy_public(years)
 
 

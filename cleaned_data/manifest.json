@@ -1,6 +1,7 @@
 {
   "schema_version": 2,
   "years": [
+    "116",
     "115",
     "114",
     "113",
@@ -12,7 +13,7 @@
     "107",
     "106"
   ],
-  "generated_at": "2026-05-28T17:53:18Z",
+  "generated_at": "2026-12-01T16:34:08Z",
   "mapping_source": "mapping_114.xlsx",
   "gsat_stats_file": "gsat_historical_stats.json",
   "school_names": {
@@ -82,7 +83,7 @@
     "134": "亞洲大學",
     "150": "國立宜蘭大學",
     "151": "國立聯合大學",
-    "152": "馬偕醫學院",
+    "152": "馬偕醫學大學",
     "153": "國立金門大學"
   },
   "stats": {
@@ -133,6 +134,12 @@
     },
     "115": {
       "depts": 2839,
+      "unknown_group": 0,
+      "unknown_group_pct": 0.0
+    },
+    "116": {
+      "depts": 2840,
+      "phase": "prospectus",
       "unknown_group": 0,
       "unknown_group_pct": 0.0
     }

@@ -46,6 +46,8 @@ def order_years_for_enrich(years: list[str]) -> list[str]:
 
 
 def run_pipeline(years: list[str], start_step: str, skip_process: bool) -> None:
+    if any(year not in ALL_YEARS for year in years):
+        raise ValueError("歷年錄取表管線僅支援 106–115；放榜前請使用 import_prospectus.py")
     start_idx = STEPS.index(start_step)
 
     if start_idx <= STEPS.index("enrich") and len(years) > 1:

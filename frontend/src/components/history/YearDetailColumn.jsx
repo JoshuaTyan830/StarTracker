@@ -103,9 +103,10 @@ export default function YearDetailColumn({
           <span className="text-[13px] text-slate-200 font-normal whitespace-nowrap">
             招生名額 {getQuota(data)}
             <span className="text-slate-500 mx-1">·</span>
-            錄取 {getAdmittedTotal(data)}
+            {data.phase === 'prospectus' ? '結果待公布' : `錄取 ${getAdmittedTotal(data)}`}
           </span>
         </div>
+        {data.school_rank_limit && <p className="text-sm">在校學業成績全校排名前 {data.school_rank_limit}%</p>}
         <div className="text-slate-400 font-mono text-[10px] mt-1">
           {data.dept_id}
           {data.dept_id !== anchorDeptId && (
@@ -211,7 +212,7 @@ export default function YearDetailColumn({
         </div>
 
         <section className="mt-3">
-          <div className={SECTION_TITLE}>分發比序</div>
+          <div className={SECTION_TITLE}>{data.group === '第八類學群' ? '篩選比序' : '分發比序'}</div>
           {criteria.length > 0 ? (
             <table className="w-full border border-gray-200 border-collapse">
               <thead>
@@ -278,6 +279,16 @@ export default function YearDetailColumn({
             <p className="text-gray-400 text-[13px] px-0.5">—</p>
           )}
         </section>
+        {data.practical_notes && <p className="mt-3 whitespace-pre-line text-sm">{data.practical_notes}</p>}
+        {data.source_url && (
+          <section className="mt-4 text-sm">
+            <div className={SECTION_TITLE}>簡章備註</div>
+            <p className="whitespace-pre-line break-words">{data.notes || '分則未列備註'}</p>
+            <a className="mt-2 inline-block text-blue-700 underline" href={data.source_url} target="_blank" rel="noreferrer">
+              查看 {year} 學年度官方校系分則
+            </a>
+          </section>
+        )}
       </div>
     </div>
   );

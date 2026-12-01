@@ -233,7 +233,7 @@ export default function HistoryModal({
                       gsatStats={gsatStats}
                       maxReqRowCount={maxReqRowCount}
                       referenceRequirements={referenceRequirements}
-                      userScores={userScores}
+                      userScores={yearCache[referenceYear]?.[0]?.phase === 'prospectus' ? undefined : userScores}
                     />
                   ))}
                 </div>

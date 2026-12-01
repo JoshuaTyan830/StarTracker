@@ -1,5 +1,5 @@
 import { criteriaRowsForCompareDisplay } from '../../lib/historyUtils';
-import { getAdmittedTotal, getQuota } from '../../lib/deptUtils';
+import { formatQuotaAdmittedLine } from '../../lib/compareRequirementsUtils';
 
 const SECTION_TITLE =
   'font-bold text-gray-600 mb-1.5 text-xs tracking-wide';
@@ -110,11 +110,5 @@ export function CompareYearQuotaStrip({ data }) {
   if (!data) {
     return <span className="text-gray-300">—</span>;
   }
-  const quota = getQuota(data);
-  const admitted = getAdmittedTotal(data);
-  return (
-    <span>
-      名額 {quota} · 錄取 {admitted}
-    </span>
-  );
+  return <span>{formatQuotaAdmittedLine(data)}</span>;
 }

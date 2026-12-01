@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from pipeline_config import ALL_YEARS, GSAT_STATS_FILE, PUBLIC_DATA, STARS_DIR, v2_path
+from pipeline_config import PUBLISHED_YEARS, GSAT_STATS_FILE, PUBLIC_DATA, STARS_DIR, v2_path
 
 MEDICAL_KEYWORDS = ("醫學", "牙醫", "中醫", "藥學", "獸醫", "口腔")
 
@@ -49,13 +49,13 @@ def validate_year(year: str, mapping_by_name: dict[str, str]) -> tuple[list[str]
     data = json.loads(v2.read_text(encoding="utf-8"))
     if public.exists():
         public_data = json.loads(public.read_text(encoding="utf-8"))
-        if len(data) != len(public_data):
-            errors.append(f"{year}: v2/public count mismatch ({len(data)} vs {len(public_data)})")
+        if data != public_data:
+            errors.append(f"{year}: v2/public data mismatch ({len(data)} vs {len(public_data)})")
 
     unknown = sum(1 for d in data if not d.get("group"))
     if unknown:
         msg = f"{year}: {unknown} departments without group ({100 * unknown / len(data):.1f}%)"
-        if year in ("114", "115"):
+        if int(year) >= 114:
             errors.append(msg)
         else:
             warnings.append(msg)
@@ -82,10 +82,10 @@ def validate_year(year: str, mapping_by_name: dict[str, str]) -> tuple[list[str]
 def main() -> None:
     parser = argparse.ArgumentParser(description="Validate StarTracker normalized data")
     parser.add_argument("--year", help="Single academic year")
-    parser.add_argument("--all", action="store_true", help="Validate years 106-115")
+    parser.add_argument("--all", action="store_true", help="Validate years 106-116")
     args = parser.parse_args()
 
-    years = ALL_YEARS if args.all else ([args.year] if args.year else ALL_YEARS)
+    years = PUBLISHED_YEARS if args.all else ([args.year] if args.year else PUBLISHED_YEARS)
     mapping_by_name = load_mapping_groups()
 
     all_errors: list[str] = []
