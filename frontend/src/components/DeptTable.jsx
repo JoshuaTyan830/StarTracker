@@ -3,6 +3,7 @@ import {
   formatYearsCoverage,
   getQuota,
   groupBadgeClass,
+  groupEvidenceLabel,
 } from '../lib/deptUtils';
 import { groupIndexBySchool } from '../lib/historyUtils';
 
@@ -103,6 +104,7 @@ export default function DeptTable({
                         >
                           {dept.group || '未知學群'}
                         </span>
+                        <small className="block text-[10px] text-gray-500">{groupEvidenceLabel(dept.group_source)}</small>
                       </td>
                       <td className="py-2.5 px-4 text-gray-700 font-medium text-center text-sm">
                         {getQuota(dept)}

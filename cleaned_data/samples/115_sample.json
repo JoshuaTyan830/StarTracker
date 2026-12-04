@@ -12,7 +12,7 @@
     "admitted_round1": 5,
     "admitted_round2": 1,
     "group": "第一類學群",
-    "group_source": "mapping_114",
+    "group_source": "mapping_115",
     "max_choices": 12,
     "requirements": [
       {
@@ -144,7 +144,7 @@
     "admitted_round1": 13,
     "admitted_round2": 2,
     "group": "第一類學群",
-    "group_source": "mapping_114",
+    "group_source": "mapping_115",
     "max_choices": 12,
     "requirements": [
       {
@@ -292,7 +292,7 @@
     "admitted_round1": 2,
     "admitted_round2": 4,
     "group": "第一類學群",
-    "group_source": "mapping_114",
+    "group_source": "mapping_115",
     "max_choices": 12,
     "requirements": [
       {
@@ -430,7 +430,7 @@
     "admitted_round1": 1,
     "admitted_round2": 3,
     "group": "第一類學群",
-    "group_source": "mapping_114",
+    "group_source": "mapping_115",
     "max_choices": 12,
     "requirements": [
       {
@@ -564,7 +564,7 @@
     "admitted_round1": 4,
     "admitted_round2": 4,
     "group": "第一類學群",
-    "group_source": "mapping_114",
+    "group_source": "mapping_115",
     "max_choices": 12,
     "requirements": [
       {
@@ -699,7 +699,7 @@
     "admitted_round1": 0,
     "admitted_round2": null,
     "group": "第一類學群",
-    "group_source": "mapping_114",
+    "group_source": "mapping_115",
     "max_choices": 3,
     "requirements": [
       {
@@ -826,7 +826,7 @@
     "admitted_round1": 7,
     "admitted_round2": null,
     "group": "第一類學群",
-    "group_source": "mapping_114",
+    "group_source": "mapping_115",
     "max_choices": 12,
     "requirements": [
       {
@@ -960,7 +960,7 @@
     "admitted_round1": 6,
     "admitted_round2": 1,
     "group": "第一類學群",
-    "group_source": "mapping_114",
+    "group_source": "mapping_115",
     "max_choices": 12,
     "requirements": [
       {
@@ -1094,7 +1094,7 @@
     "admitted_round1": 2,
     "admitted_round2": 2,
     "group": "第一類學群",
-    "group_source": "mapping_114",
+    "group_source": "mapping_115",
     "max_choices": 12,
     "requirements": [
       {
@@ -1233,7 +1233,7 @@
     "admitted_round1": 1,
     "admitted_round2": 4,
     "group": "第一類學群",
-    "group_source": "mapping_114",
+    "group_source": "mapping_115",
     "max_choices": 12,
     "requirements": [
       {

@@ -151426,7 +151426,7 @@
     "admitted_round1": 1,
     "admitted_round2": null,
     "group": "第四類學群",
-    "group_source": "mapping_114_fuzzy",
+    "group_source": "mapping_114",
     "max_choices": 1,
     "requirements": [
       {
@@ -151569,7 +151569,7 @@
     "admitted_round1": 0,
     "admitted_round2": null,
     "group": "第四類學群",
-    "group_source": "mapping_114_fuzzy",
+    "group_source": "mapping_114",
     "max_choices": 1,
     "requirements": [
       {
@@ -179915,7 +179915,7 @@
     "admitted_round1": 0,
     "admitted_round2": null,
     "group": "第四類學群",
-    "group_source": "mapping_114_fuzzy",
+    "group_source": "mapping_114",
     "max_choices": 1,
     "requirements": [
       {
@@ -181078,7 +181078,7 @@
     "admitted_round1": 0,
     "admitted_round2": null,
     "group": "第四類學群",
-    "group_source": "mapping_114_fuzzy",
+    "group_source": "mapping_114",
     "max_choices": 1,
     "requirements": [
       {
@@ -181215,7 +181215,7 @@
     "admitted_round1": 0,
     "admitted_round2": null,
     "group": "第四類學群",
-    "group_source": "mapping_114_fuzzy",
+    "group_source": "mapping_114",
     "max_choices": 1,
     "requirements": [
       {
@@ -181352,7 +181352,7 @@
     "admitted_round1": 0,
     "admitted_round2": null,
     "group": "第四類學群",
-    "group_source": "mapping_114_fuzzy",
+    "group_source": "mapping_114",
     "max_choices": 1,
     "requirements": [
       {
@@ -181489,7 +181489,7 @@
     "admitted_round1": 0,
     "admitted_round2": null,
     "group": "第四類學群",
-    "group_source": "mapping_114_fuzzy",
+    "group_source": "mapping_114",
     "max_choices": 1,
     "requirements": [
       {
@@ -295953,7 +295953,7 @@
     "admitted_round1": 0,
     "admitted_round2": null,
     "group": "第四類學群",
-    "group_source": "mapping_114_fuzzy",
+    "group_source": "mapping_114",
     "max_choices": 1,
     "requirements": [
       {
@@ -296090,7 +296090,7 @@
     "admitted_round1": 1,
     "admitted_round2": null,
     "group": "第四類學群",
-    "group_source": "mapping_114_fuzzy",
+    "group_source": "mapping_114",
     "max_choices": 1,
     "requirements": [
       {
@@ -296231,7 +296231,7 @@
     "admitted_round1": 1,
     "admitted_round2": null,
     "group": "第四類學群",
-    "group_source": "mapping_114_fuzzy",
+    "group_source": "mapping_114",
     "max_choices": 1,
     "requirements": [
       {
@@ -296372,7 +296372,7 @@
     "admitted_round1": 0,
     "admitted_round2": null,
     "group": "第四類學群",
-    "group_source": "mapping_114_fuzzy",
+    "group_source": "mapping_114",
     "max_choices": 1,
     "requirements": [
       {
@@ -296509,7 +296509,7 @@
     "admitted_round1": 0,
     "admitted_round2": null,
     "group": "第四類學群",
-    "group_source": "mapping_114_fuzzy",
+    "group_source": "mapping_114",
     "max_choices": 1,
     "requirements": [
       {

@@ -13,8 +13,8 @@
     "107",
     "106"
   ],
-  "generated_at": "2026-12-01T16:34:08Z",
-  "mapping_source": "mapping_114.xlsx",
+  "generated_at": "2026-12-03T17:40:39Z",
+  "mapping_source": "mapping_114.xlsx, mapping_115.xlsx, mapping_116.xlsx",
   "gsat_stats_file": "gsat_historical_stats.json",
   "school_names": {
     "001": "國立臺灣大學",
@@ -89,43 +89,43 @@
   "stats": {
     "106": {
       "depts": 2943,
-      "unknown_group": 179,
-      "unknown_group_pct": 6.1
+      "unknown_group": 327,
+      "unknown_group_pct": 11.1
     },
     "107": {
       "depts": 2993,
-      "unknown_group": 185,
-      "unknown_group_pct": 6.2
+      "unknown_group": 320,
+      "unknown_group_pct": 10.7
     },
     "108": {
       "depts": 2965,
-      "unknown_group": 131,
-      "unknown_group_pct": 4.4
+      "unknown_group": 265,
+      "unknown_group_pct": 8.9
     },
     "109": {
       "depts": 3024,
-      "unknown_group": 100,
-      "unknown_group_pct": 3.3
+      "unknown_group": 214,
+      "unknown_group_pct": 7.1
     },
     "110": {
       "depts": 3015,
-      "unknown_group": 86,
-      "unknown_group_pct": 2.9
+      "unknown_group": 204,
+      "unknown_group_pct": 6.8
     },
     "111": {
       "depts": 3045,
-      "unknown_group": 70,
-      "unknown_group_pct": 2.3
+      "unknown_group": 160,
+      "unknown_group_pct": 5.3
     },
     "112": {
       "depts": 3018,
-      "unknown_group": 46,
-      "unknown_group_pct": 1.5
+      "unknown_group": 123,
+      "unknown_group_pct": 4.1
     },
     "113": {
       "depts": 3003,
-      "unknown_group": 17,
-      "unknown_group_pct": 0.6
+      "unknown_group": 86,
+      "unknown_group_pct": 2.9
     },
     "114": {
       "depts": 2916,

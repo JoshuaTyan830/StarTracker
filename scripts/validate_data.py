@@ -1,40 +1,15 @@
 """Validate normalized star data and public copies."""
 import argparse
 import json
-import re
 import sys
-from pathlib import Path
-
-import pandas as pd
+from group_mapping import MAPPING_YEARS, workbook
 
 from pipeline_config import PUBLISHED_YEARS, GSAT_STATS_FILE, PUBLIC_DATA, STARS_DIR, v2_path
 
 MEDICAL_KEYWORDS = ("醫學", "牙醫", "中醫", "藥學", "獸醫", "口腔")
 
 
-def load_mapping_groups() -> dict[str, str]:
-    mapping_file = Path(__file__).resolve().parent.parent / "data" / "mappings" / "mapping_114.xlsx"
-    df = pd.read_excel(mapping_file)
-    by_name: dict[str, str] = {}
-
-    for _, row in df.iterrows():
-        first_col = str(row.iloc[0]).strip()
-        match = re.search(r"\((\d{5})\)", first_col)
-        if not match:
-            continue
-        dept_id = match.group(1)
-        school_name = first_col.split("\n")[0].strip() if "\n" in first_col else ""
-        name_match = re.search(r"\n(.+?) \(" + re.escape(dept_id) + r"\)", first_col)
-        dept_name = name_match.group(1).strip() if name_match else ""
-        group_match = re.search(r"(第[一二三四五六七八]類學群|不分學群)", " ".join(str(x) for x in row.values))
-        group = group_match.group(1) if group_match else None
-        if school_name and dept_name and group:
-            by_name[f"{school_name}::{dept_name.replace('【外加】', '').strip()}"] = group
-
-    return by_name
-
-
-def validate_year(year: str, mapping_by_name: dict[str, str]) -> tuple[list[str], list[str]]:
+def validate_year(year: str) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
     v2 = v2_path(year)
@@ -60,21 +35,16 @@ def validate_year(year: str, mapping_by_name: dict[str, str]) -> tuple[list[str]
         else:
             warnings.append(msg)
 
+    mapping = workbook(int(year)) if int(year) in MAPPING_YEARS else None
     for d in data:
-        if d.get("group") != "第八類學群":
-            continue
-        if not any(k in d.get("dept_name", "") for k in MEDICAL_KEYWORDS):
-            errors.append(
-                f"{year}: suspicious 第八類 {d.get('school_name')} {d.get('dept_name')} ({d.get('dept_id')})"
-            )
-
-        key = f"{d.get('school_name', '')}::{d.get('dept_name', '').replace('【外加】', '').strip()}"
-        expected = mapping_by_name.get(key)
-        if expected and expected != d.get("group"):
-            errors.append(
-                f"{year}: group mismatch {d.get('school_name')} {d.get('dept_name')} "
-                f"data={d.get('group')} mapping={expected}"
-            )
+        if mapping is not None:
+            record = mapping.get(d["dept_id"])
+            if not record or record[4] != d["group"]:
+                errors.append(f"{year}/{d['dept_id']}: group differs from same-year workbook")
+        if d.get("group") == "第八類學群" and not any(k in d["dept_name"] for k in MEDICAL_KEYWORDS):
+            errors.append(f"{year}/{d['dept_id']}: suspicious 第八類 {d['dept_name']}")
+        if not d.get("group") and d.get("group_source") != "unknown":
+            errors.append(f"{year}/{d['dept_id']}: missing group with nonempty evidence")
 
     return errors, warnings
 
@@ -86,12 +56,11 @@ def main() -> None:
     args = parser.parse_args()
 
     years = PUBLISHED_YEARS if args.all else ([args.year] if args.year else PUBLISHED_YEARS)
-    mapping_by_name = load_mapping_groups()
 
     all_errors: list[str] = []
     all_warnings: list[str] = []
     for year in years:
-        errors, warnings = validate_year(year, mapping_by_name)
+        errors, warnings = validate_year(year)
         all_errors.extend(errors)
         all_warnings.extend(warnings)
 

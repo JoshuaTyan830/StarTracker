@@ -35,40 +35,26 @@ def build_sample(year: str = "115", count: int = 10) -> None:
     print(f"✅ Wrote sample ({len(sample)} depts) → {out}")
 
 
-ENRICH_PRIORITY_YEARS = ["115", "114"]
-
-
-def order_years_for_enrich(years: list[str]) -> list[str]:
-    """Process recent years first so reference fallback uses up-to-date data."""
-    priority = [y for y in ENRICH_PRIORITY_YEARS if y in years]
-    rest = sorted([y for y in years if y not in priority], key=int, reverse=True)
-    return priority + rest
-
-
 def run_pipeline(years: list[str], start_step: str, skip_process: bool) -> None:
     if any(year not in ALL_YEARS for year in years):
         raise ValueError("歷年錄取表管線僅支援 106–115；放榜前請使用 import_prospectus.py")
     start_idx = STEPS.index(start_step)
 
-    if start_idx <= STEPS.index("enrich") and len(years) > 1:
-        years = order_years_for_enrich(years)
-
     for year in years:
         if start_idx <= STEPS.index("process") and not skip_process:
-            if not v1_path(year).exists() or start_step == "process":
-                run_script("process_all", ["--year", year])
+            run_script("process_all", ["--year", year])
 
-        if start_idx <= STEPS.index("enrich"):
-            if v1_path(year).exists():
-                run_script("enrich_stars", ["--year", year])
-            else:
-                print(f"⚠️  Skip enrich for {year}, missing v1")
-
-        if start_idx <= STEPS.index("normalize"):
-            if v1_path(year).exists():
+    available = [year for year in years if v1_path(year).exists()]
+    if start_idx <= STEPS.index("enrich"):
+        from enrich_stars import enrich_year
+        for year in available:
+            enrich_year(year)  # Reuse workbook indexes across all requested years.
+    if start_idx <= STEPS.index("normalize"):
+        for year in years:
+            if year in available:
                 run_script("normalize", ["--year", year])
             else:
-                print(f"⚠️  Skip normalize for {year}, missing v1")
+                print(f"⚠️  Skip {year}, missing v1")
 
     if start_idx <= STEPS.index("manifest"):
         run_script("build_manifest", ["--all"])

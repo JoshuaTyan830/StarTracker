@@ -13,7 +13,7 @@ MANIFEST_FILE = CLEANED_DATA / "manifest.json"
 ALL_YEARS = [str(y) for y in range(106, 116)]
 PUBLISHED_YEARS = [*ALL_YEARS, "116"]
 SCHEMA_VERSION = 2
-MAPPING_SOURCE = "mapping_114.xlsx"
+MAPPING_SOURCE = "mapping_114.xlsx, mapping_115.xlsx, mapping_116.xlsx"
 
 
 def v1_path(year: str) -> Path:

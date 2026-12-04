@@ -7,7 +7,7 @@ import {
 import { requirementLabelBadgeClass } from '../../lib/compareRequirementsUtils';
 import { buildEquivalentItem } from '../../lib/gsatConversion';
 import { evaluateStage1Requirements } from '../../lib/requirementCheck';
-import { getAdmittedTotal, getQuota } from '../../lib/deptUtils';
+import { getAdmittedTotal, getQuota, groupEvidenceLabel } from '../../lib/deptUtils';
 
 const SECTION_TITLE =
   'font-bold text-gray-600 mb-1.5 text-xs tracking-wide';
@@ -106,6 +106,9 @@ export default function YearDetailColumn({
             {data.phase === 'prospectus' ? '結果待公布' : `錄取 ${getAdmittedTotal(data)}`}
           </span>
         </div>
+        {groupEvidenceLabel(data.group_source) && (
+          <p className="text-xs text-slate-200 mt-1">{data.group} · {groupEvidenceLabel(data.group_source)}</p>
+        )}
         {data.school_rank_limit && <p className="text-sm">在校學業成績全校排名前 {data.school_rank_limit}%</p>}
         <div className="text-slate-400 font-mono text-[10px] mt-1">
           {data.dept_id}

@@ -166,6 +166,18 @@ export function buildSchoolOptionsFromIndex(departmentIndex, schoolNameRegistry)
   );
 }
 
+export function groupEvidenceLabel(source) {
+  if (source?.startsWith('cross_year_')) return `${source.slice(-3)} 同名校系對照`;
+  return {
+    inferred_table_order: '依表序推定',
+    legacy_name_hint: '依相似系名推測',
+    legacy_code_hint: '依舊代碼推測',
+    historical_prospectus: '當年簡章',
+    result_pdf_g8: '當年第八類篩選表',
+    historical_rule: '當年招生規定',
+  }[source] ?? '';
+}
+
 export function groupBadgeClass(group) {
   if (group === '第八類學群') return 'bg-red-100 text-red-700';
   if (group === '未知學群' || !group) return 'bg-gray-100 text-gray-600';
