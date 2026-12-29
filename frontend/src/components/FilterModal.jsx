@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PRESENCE_FILTER_ALL, QUOTA_FILTER_ALL, QUOTA_FILTER_EXTRA, QUOTA_FILTER_REGULAR } from '../lib/constants';
+import { matchesDepartmentSearch } from '../lib/deptSearchUtils';
 import { getGroupLabel } from '../lib/deptUtils';
 
 export default function FilterModal({
@@ -26,9 +27,7 @@ export default function FilterModal({
   const searchTerm = schoolSearch.trim();
 
   const schoolMatchesSearch = (school) =>
-    !searchTerm ||
-    school.school_name.includes(searchTerm) ||
-    school.school_id.includes(searchTerm);
+    matchesDepartmentSearch({ schoolName: school.school_name, deptId: school.school_id }, searchTerm);
 
   return (
     <div

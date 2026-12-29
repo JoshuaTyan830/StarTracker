@@ -13,12 +13,7 @@ export function useCompareList() {
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
-    const normalized = items.map(normalizeCompareItem).filter(Boolean);
-    if (normalized.length !== items.length) {
-      setItems(normalized);
-      return;
-    }
-    saveCompareItems(normalized);
+    saveCompareItems(items);
   }, [items]);
 
   useEffect(() => {
@@ -37,7 +32,8 @@ export function useCompareList() {
       setToast({ type: 'warn', message: `最多只能比對 ${MAX_COMPARE} 個校系` });
       return { ok: false, reason: 'full' };
     }
-    const item = makeCompareItem(anchor);
+    const item = normalizeCompareItem(makeCompareItem(anchor));
+    if (!item) return { ok: false, reason: 'invalid' };
     setItems((prev) => [...prev, item]);
     setToast({ type: 'success', message: '已加入校系比對' });
     return { ok: true };

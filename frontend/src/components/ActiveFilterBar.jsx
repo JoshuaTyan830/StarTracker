@@ -13,6 +13,8 @@ export default function ActiveFilterBar({
   selectedSchoolIds,
   schoolOptions,
   qualFilterActive,
+  rank,
+  onClearRank,
   referenceYear,
   quotaFilter,
   onClearQualFilter,
@@ -37,6 +39,7 @@ export default function ActiveFilterBar({
     groupChips.length > 0 ||
     schoolChips.length > 0 ||
     qualFilterActive ||
+    rank != null ||
     quotaFilter !== QUOTA_FILTER_ALL;
 
   if (!hasFilters) return null;
@@ -69,6 +72,9 @@ export default function ActiveFilterBar({
               onRemove={() => onRemoveSchool(schoolId)}
             />
           ))}
+          {rank != null && (
+            <FilterChip label={`校排前 ${rank}%`} chipClass={FILTER_CHIP.qual} onRemove={onClearRank} />
+          )}
           {qualFilterActive && (
             <FilterChip
               label={`${referenceYear} 檢定篩選`}

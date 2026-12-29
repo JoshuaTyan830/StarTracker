@@ -9,6 +9,7 @@ export function loadHomeBrowseState() {
     return {
       searchTerm:
         typeof parsed.searchTerm === 'string' ? parsed.searchTerm : '',
+      schoolRank: typeof parsed.schoolRank === 'string' ? parsed.schoolRank : '',
       presenceYear:
         typeof parsed.presenceYear === 'string' ? parsed.presenceYear : null,
       selectedGroupIds: Array.isArray(parsed.selectedGroupIds)
@@ -27,6 +28,7 @@ export function loadHomeBrowseState() {
 
 export function saveHomeBrowseState({
   searchTerm,
+  schoolRank,
   presenceYear,
   selectedGroupIds,
   selectedSchoolIds,
@@ -37,6 +39,7 @@ export function saveHomeBrowseState({
       STORAGE_KEY,
       JSON.stringify({
         searchTerm: searchTerm ?? '',
+        schoolRank: schoolRank ?? '',
         presenceYear: presenceYear ?? null,
         selectedGroupIds: [...(selectedGroupIds ?? [])],
         selectedSchoolIds: [...(selectedSchoolIds ?? [])],

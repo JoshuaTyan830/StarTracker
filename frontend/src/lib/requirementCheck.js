@@ -2,7 +2,7 @@ import {
   GSAT_INPUT_SUBJECTS,
   buildEquivalentItem,
   hasAnyUserScore,
-} from './gsatConversion';
+} from './gsatConversion.js';
 
 const LISTENING_RANK = { A: 0, B: 1, C: 2, F: 3 };
 

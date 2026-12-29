@@ -31,6 +31,7 @@ export default function AddToCompareButton({
   return (
     <button
       type="button"
+      aria-pressed={inList}
       disabled={disabled}
       onClick={() => toggle(anchor)}
       className={`${base} ${styles}`}

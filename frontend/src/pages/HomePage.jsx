@@ -22,7 +22,8 @@ import {
   getHistoricalData,
 } from '../lib/deptUtils';
 import { fetchYearData } from '../lib/starDataApi';
-import { matchesDepartmentSearch } from '../lib/deptSearchUtils';
+import { matchesDepartmentEntry } from '../lib/deptSearchUtils';
+import { parseSchoolRank, meetsSchoolRankLimit } from '../lib/schoolRank';
 import { passesStage1Requirements } from '../lib/requirementCheck';
 import { hasAnyUserScore, loadUserScores, saveUserScores } from '../lib/userScoresStore';
 import { useGsatStats } from '../hooks/useGsatStats';
@@ -45,17 +46,18 @@ export default function HomePage({ starData, compare }) {
     inflightRef,
   } = starData;
 
-  const [presenceYear, setPresenceYear] = useState(() => {
+  const [requestedYear, setPresenceYear] = useState(() => {
     const saved = loadHomeBrowseState();
     return saved?.presenceYear ?? PRESENCE_FILTER_ALL;
   });
   const [searchTerm, setSearchTerm] = useState(
     () => loadHomeBrowseState()?.searchTerm ?? ''
   );
-  const [selectedGroupIds, setSelectedGroupIds] = useState(
+  const [schoolRank, setSchoolRank] = useState(() => loadHomeBrowseState()?.schoolRank ?? '');
+  const [requestedGroups, setSelectedGroupIds] = useState(
     () => new Set(loadHomeBrowseState()?.selectedGroupIds ?? [])
   );
-  const [selectedSchoolIds, setSelectedSchoolIds] = useState(
+  const [requestedSchools, setSelectedSchoolIds] = useState(
     () => new Set(loadHomeBrowseState()?.selectedSchoolIds ?? [])
   );
   const [quotaFilter, setQuotaFilter] = useState(() => {
@@ -77,16 +79,6 @@ export default function HomePage({ starData, compare }) {
   useEffect(() => {
     saveUserScores({ ...userScores, qualFilterEnabled });
   }, [userScores, qualFilterEnabled]);
-
-  useEffect(() => {
-    saveHomeBrowseState({
-      searchTerm,
-      presenceYear,
-      selectedGroupIds,
-      selectedSchoolIds,
-      quotaFilter,
-    });
-  }, [searchTerm, presenceYear, selectedGroupIds, selectedSchoolIds, quotaFilter]);
 
   useEffect(() => {
     if (!selectedAnchor) return undefined;
@@ -158,37 +150,36 @@ export default function HomePage({ starData, compare }) {
     [departmentIndex, schoolNameRegistry]
   );
 
-  useEffect(() => {
-    if (groupOptions.length === 0) return;
-    setSelectedGroupIds((prev) => {
-      const valid = new Set(groupOptions);
-      const next = new Set([...prev].filter((g) => valid.has(g)));
-      return next.size === prev.size ? prev : next;
-    });
-  }, [groupOptions]);
+  // Do not discard saved filters while older school years are still loading.
+  const selectedGroupIds = useMemo(() => {
+    if (isBackgroundLoading) return requestedGroups;
+    return new Set(groupOptions.filter(group => requestedGroups.has(group)));
+  }, [groupOptions, requestedGroups, isBackgroundLoading]);
+
+  const selectedSchoolIds = useMemo(() => {
+    if (isBackgroundLoading) return requestedSchools;
+    const ids = schoolOptions.map(school => school.school_id);
+    return new Set(ids.filter(id => requestedSchools.has(id)));
+  }, [schoolOptions, requestedSchools, isBackgroundLoading]);
+
+  const presenceYear = availableYears.includes(requestedYear) ? requestedYear : PRESENCE_FILTER_ALL;
 
   useEffect(() => {
-    if (schoolOptions.length === 0) return;
-    setSelectedSchoolIds((prev) => {
-      const valid = new Set(schoolOptions.map((s) => s.school_id));
-      const next = new Set([...prev].filter((id) => valid.has(id)));
-      return next.size === prev.size ? prev : next;
+    saveHomeBrowseState({
+      searchTerm,
+      schoolRank,
+      presenceYear,
+      selectedGroupIds,
+      selectedSchoolIds,
+      quotaFilter,
     });
-  }, [schoolOptions]);
-
-  useEffect(() => {
-    if (availableYears.length === 0) return;
-    if (
-      presenceYear !== PRESENCE_FILTER_ALL &&
-      !availableYears.includes(presenceYear)
-    ) {
-      setPresenceYear(PRESENCE_FILTER_ALL);
-    }
-  }, [availableYears, presenceYear]);
+  }, [searchTerm, schoolRank, presenceYear, selectedGroupIds, selectedSchoolIds, quotaFilter]);
 
   const unknownGroupPct = manifestStats?.[referenceYear]?.unknown_group_pct ?? 0;
 
   const prospectusOnly = yearCache[referenceYear]?.[0]?.phase === 'prospectus' || manifestStats?.[referenceYear]?.phase === 'prospectus';
+  const rank = prospectusOnly ? parseSchoolRank(schoolRank) : null;
+  const invalidRank = prospectusOnly && schoolRank !== '' && rank === null;
   const qualFilterActive =
     !prospectusOnly && qualFilterEnabled && hasAnyUserScore(userScores);
 
@@ -197,6 +188,7 @@ export default function HomePage({ starData, compare }) {
     selectedSchoolIds.size +
     (presenceYear !== PRESENCE_FILTER_ALL ? 1 : 0) +
     (qualFilterActive ? 1 : 0) +
+    (rank !== null ? 1 : 0) +
     (quotaFilter !== QUOTA_FILTER_ALL ? 1 : 0);
 
   const getDeptForReferenceYear = useCallback(
@@ -208,6 +200,7 @@ export default function HomePage({ starData, compare }) {
     const term = searchTerm.trim();
     return departmentIndex.filter((entry) => {
       if (prospectusOnly && !entry.byYear[referenceYear]) return false;
+      if (rank !== null && !meetsSchoolRankLimit(entry.byYear[referenceYear], rank)) return false;
       if (presenceYear !== PRESENCE_FILTER_ALL && !entry.byYear[presenceYear]) {
         return false;
       }
@@ -221,16 +214,7 @@ export default function HomePage({ starData, compare }) {
         return false;
       }
       const dept = entry.displayDept;
-      const schoolName = dept.school_name || '';
-      const matchSearch = matchesDepartmentSearch(
-        {
-          schoolName,
-          deptName: dept.dept_name,
-          deptId: dept.dept_id,
-          extra: entry.years.map((year) => entry.byYear[year]?.dept_id ?? ''),
-        },
-        term
-      );
+      const matchSearch = matchesDepartmentEntry(entry, term);
       const group = dept.group || '未知學群';
       const matchGroup =
         selectedGroupIds.size === 0 || selectedGroupIds.has(group);
@@ -238,6 +222,7 @@ export default function HomePage({ starData, compare }) {
     });
   }, [
     departmentIndex,
+    rank,
     prospectusOnly,
     referenceYear,
     searchTerm,
@@ -361,7 +346,7 @@ export default function HomePage({ starData, compare }) {
         <div className="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
-            placeholder="🔍 搜尋學校、系名或代碼..."
+            placeholder="搜尋校系簡稱、全名或代碼（如台大資管）"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="flex-1 p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
@@ -386,6 +371,8 @@ export default function HomePage({ starData, compare }) {
           schoolOptions={schoolOptions}
           qualFilterActive={qualFilterActive}
           referenceYear={referenceYear}
+          rank={rank}
+          onClearRank={() => setSchoolRank('')}
           onClearQualFilter={() => setQualFilterEnabled(false)}
           quotaFilter={quotaFilter}
           onClearQuotaFilter={() => setQuotaFilter(QUOTA_FILTER_ALL)}
@@ -409,18 +396,30 @@ export default function HomePage({ starData, compare }) {
             setSelectedSchoolIds(new Set());
             setPresenceYear(PRESENCE_FILTER_ALL);
             setQualFilterEnabled(false);
+            setSchoolRank('');
             setQuotaFilter(QUOTA_FILTER_ALL);
           }}
-          quotaFilter={quotaFilter}
-          onClearQuotaFilter={() => setQuotaFilter(QUOTA_FILTER_ALL)}
         />
       </div>
 
       <div className="mb-6">
         {prospectusOnly ? (
-          <p className="rounded-xl bg-violet-50 px-4 py-3 text-sm text-violet-900">
-            {referenceYear} 學年度可查詢簡章檢定標準、校排名次門檻及比序項目。各科五標級分待公布後開放成績篩選。
-          </p>
+          <div className="rounded-xl border border-violet-100 bg-violet-50 px-4 py-3 text-sm text-violet-950">
+            <label className="flex flex-wrap items-center gap-2 font-semibold">
+              我的全校排名前
+              <input type="text" inputMode="numeric" value={schoolRank}
+                placeholder="例 23" onChange={(e) => setSchoolRank(e.target.value)}
+                aria-invalid={invalidRank} aria-describedby="rank-help"
+                className="w-16 rounded-lg border border-violet-200 bg-white px-2 py-1.5 text-center focus:outline-violet-500"
+              />
+              %
+            </label>
+            <p id="rank-help" className="mt-1.5 text-xs">
+              {invalidRank ? '請輸入 1 至 100 的整數，目前未套用校排篩選。' :
+                rank !== null ? '僅顯示符合校排門檻的招生管道。' : '填入排名即可依簡章校排門檻篩選。'}
+              {' '}學測檢定待 {referenceYear} 學年度五標公布後開放。
+            </p>
+          </div>
         ) : <ScoreInputPanel
           userScores={userScores}
           onChange={setUserScores}
@@ -490,6 +489,7 @@ export default function HomePage({ starData, compare }) {
             setSelectedSchoolIds(new Set());
             setPresenceYear(PRESENCE_FILTER_ALL);
             setQualFilterEnabled(false);
+            setSchoolRank('');
             setQuotaFilter(QUOTA_FILTER_ALL);
           }}
           quotaFilter={quotaFilter}

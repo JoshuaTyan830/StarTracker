@@ -53,8 +53,9 @@ export function useStarData() {
     };
   }, [referenceYear, yearCache]);
 
+  const referenceData = yearCache[referenceYear];
   useEffect(() => {
-    if (!yearCache[referenceYear]) return undefined;
+    if (!referenceData) return undefined;
 
     let cancelled = false;
 
@@ -79,7 +80,7 @@ export function useStarData() {
     return () => {
       cancelled = true;
     };
-  }, [yearCache[referenceYear], availableYears, referenceYear]);
+  }, [referenceData, availableYears, referenceYear]);
 
   const ensureYearsForAnchors = useCallback(
     (anchors) => {

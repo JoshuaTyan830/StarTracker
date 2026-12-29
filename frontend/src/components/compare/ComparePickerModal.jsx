@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { matchesDepartmentSearch } from '../../lib/deptSearchUtils';
+import { matchesDepartmentEntry } from '../../lib/deptSearchUtils';
 
 const RESULTS_MIN_H = 'min-h-[18rem]';
 
@@ -16,15 +16,7 @@ export default function ComparePickerModal({
     const term = searchTerm.trim();
     const list = departmentIndex.filter((entry) => {
       if (compareKeys.has(entry.key)) return false;
-      const dept = entry.displayDept;
-      return matchesDepartmentSearch(
-        {
-          schoolName: dept.school_name || '',
-          deptName: dept.dept_name || '',
-          deptId: dept.dept_id || '',
-        },
-        term
-      );
+      return matchesDepartmentEntry(entry, term);
     });
     return list.slice(0, 80);
   }, [departmentIndex, searchTerm, compareKeys]);
@@ -53,7 +45,7 @@ export default function ComparePickerModal({
           <input
             type="text"
             autoFocus
-            placeholder="🔍 學校、系名或代碼..."
+            placeholder="搜尋校系簡稱、全名或代碼（如台大資管）"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"

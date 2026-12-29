@@ -2,8 +2,7 @@ import {
   formatCriteriaResult,
   formatPracticalReq,
   formatRequirement,
-  getHistoricalData,
-} from './deptUtils';
+} from './deptUtils.js';
 
 /** Parse round result to numeric percentile when possible. */
 export function parsePercentileValue(round) {
@@ -56,12 +55,6 @@ export function buildRound1AdmittedTrend(historicalData) {
     })
     .filter((p) => p.value != null)
     .sort((a, b) => a.year - b.year);
-}
-
-export function historicalHasPractical(historicalData) {
-  return historicalData.some(({ data }) =>
-    data.practical_reqs?.some((req) => formatPracticalReq(req))
-  );
 }
 
 /** Group flat filtered index rows by school_id (already sorted by school). */
@@ -155,42 +148,6 @@ export function trimCriteriaToLastUsed(criteria) {
   }
   if (lastUsed < 0) return rows;
   return rows.slice(0, lastUsed + 1);
-}
-
-/** 各學年檢定列數上限，用於單一科系頁對齊分發比序起始高度 */
-export function getMaxRequirementRowCount(historicalData) {
-  let maxReq = 0;
-  for (const { data } of historicalData) {
-    maxReq = Math.max(
-      maxReq,
-      compactRequirementRows(data?.requirements).length
-    );
-  }
-  return maxReq;
-}
-
-export function getRequirementsBlockMinHeightPx(
-  historicalData,
-  showPracticalSection
-) {
-  let maxReq = getMaxRequirementRowCount(historicalData);
-  let maxPrac = 0;
-  for (const { data } of historicalData) {
-    if (showPracticalSection) {
-      maxPrac = Math.max(
-        maxPrac,
-        compactPracticalRows(data?.practical_reqs).length
-      );
-    }
-  }
-  const titlePx = 22;
-  const rowPx = 30;
-  const gapPx = 8;
-  let h = titlePx + Math.max(maxReq, 1) * rowPx;
-  if (showPracticalSection && maxPrac > 0) {
-    h += gapPx + titlePx + maxPrac * rowPx;
-  }
-  return h;
 }
 
 /** Points for one department's 在校學業 trend for a single round. */

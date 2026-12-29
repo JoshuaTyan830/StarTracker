@@ -10,13 +10,7 @@ export function useGsatStats() {
   const [loading, setLoading] = useState(!cachedStats);
 
   useEffect(() => {
-    if (cachedStats) {
-      setStats(cachedStats);
-      setLoading(false);
-      return undefined;
-    }
-
-    if (!inflight) {
+    if (!cachedStats && !inflight) {
       inflight = fetchGsatStats()
         .then((data) => {
           cachedStats = data;
@@ -29,7 +23,8 @@ export function useGsatStats() {
 
     let cancelled = false;
 
-    inflight
+    const request = cachedStats ? Promise.resolve(cachedStats) : inflight;
+    request
       .then((data) => {
         if (!cancelled) {
           setStats(data);
