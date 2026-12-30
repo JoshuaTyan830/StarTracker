@@ -1,0 +1,171 @@
+.filter-rail {
+  position: sticky;
+  top: var(--nav-height);
+  max-height: calc(100dvh - var(--nav-height));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: calc(var(--gutter) - 1px);
+  padding-bottom: 16px;
+  border-right: 1px solid var(--rule);
+}
+.filter-rail > .section-bar { height: 46px; border-bottom: 2px solid var(--rule-dark); padding-bottom: 8px; }
+.filter-rail .section-bar h2 svg { color: var(--rust); }
+.filters { font-size: 14px; }
+.filters > :not(p) { margin-top: 16px; }
+.filters .filter-line, .filters legend, .groups-filter h3 { font-weight: 650; font-size: 15px; }
+.filter-line { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.filter-line select, .rank-entry, .exam-scores input:not([type=checkbox]), .exam-scores select {
+  border: 1px solid #becacb;
+  background: white;
+  border-radius: 5px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  height: 36px;
+  min-width: 0;
+}
+.filter-line select, .rank-entry { width: 126px; padding: 0 10px; }
+.rank-entry { display: flex; align-items: center; color: var(--subtle); }
+.rank-entry input { width: 100%; min-width: 0; height: 100%; font-weight: 600; text-align: center; color: var(--ink); }
+.rank-entry:focus-within { outline: 2px solid #a7553c; }
+.tracker .rank-entry input:focus-visible { outline: none; }
+.filters p { font-size: 12px; line-height: 1.7; color: var(--subtle); margin-top: 8px; }
+.filters .invalid { color: var(--rust); }
+.filters .mode-switch { margin-top: 9px; }
+.filters .mode-switch button { padding-inline: 4px; flex: 1 0 auto; }
+.groups-filter { padding: 11px 0; border-block: 1px solid var(--rule); }
+.group-ticks { margin-top: 4px; }
+.group-ticks label, .exam-scores > label { display: flex; gap: 10px; align-items: center; min-height: 33px; }
+.group-ticks label:hover, .school-options label:hover { color: var(--first); background: var(--soft); }
+.group-ticks label:has(:checked) { font-weight: 650; color: var(--first); }
+.exam-scores > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-block: 8px; }
+.exam-scores > div label { color: var(--subtle); font-size: 12px; text-align: center; }
+.exam-scores input, .exam-scores select { width: 100%; }
+.exam-scores > div label:last-child { grid-column: span 3; display: flex; align-items: center; justify-content: space-around; }
+.exam-scores select { width: 65%; }
+.query-tools { display: flex; gap: 12px; }
+.query-tools .query-field { flex: 1; }
+.query-tools .mobile-filter { display: none; }
+.school-picker { width: min(920px,94vw); }
+.school-picker .section-bar { padding: 0 22px 9px; font-size: 14px; flex-wrap: wrap; }
+.school-options { overflow-y: auto; min-height: 0; height: 50dvh; display: grid; grid-template-columns: repeat(auto-fill,minmax(212px,1fr)); align-content: start; padding: 12px; border-top: 1px solid var(--rule); background: white; }
+.school-options label { border-radius: 4px; display: flex; align-items: center; gap: 8px; padding: 10px; font-size: 14px; }
+.school-options label:has(input:checked) { background: #e8f0ed; font-weight: 600; }
+.school-options .dept-code { font-size: 11px; }
+.active-filters { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.filter-chip { display: flex; align-items: center; gap: 5px; padding: 4px 7px 4px 10px; font-size: 13px; color: var(--ocean); background: #e6eeee; border-radius: 4px; }
+.filter-chip:hover { background: #d9e6e7; }
+.result-meta { padding: 14px 0 10px; color: var(--subtle); font-size: 14px; }
+.result-meta b { font: 700 21px Georgia,serif; color: var(--ink); margin-right: 2px; }
+.result-meta small { font-size: 12px; }
+.rank-key { display: none; }
+.directory { width: 100%; background: white; border-collapse: separate; border-spacing: 0; text-align: center; font-size: 14px; }
+.directory thead, .school-line th { position: sticky; z-index: 3; top: var(--nav-height); }
+.directory thead th { height: 52px; font-size: 13px; color: #435c65; background: var(--soft); font-weight: 600; white-space: nowrap; border-top: 2px solid var(--rule-dark); border-bottom: 1px solid #cad6d5; }
+.directory thead .dept-code { font-family: var(--sans); }
+.directory .dept-code { width: 76px; }
+.directory .dept-label { text-align: left; overflow-wrap: anywhere; }
+.directory .dept-group { width: 108px; }
+.directory .seats { width: 56px; }
+.directory .choices { width: 78px; }
+.directory .rank-result { width: 120px; }
+.directory .year-coverage { width: 136px; }
+.directory .line-action { width: 56px; }
+.school-line th { background: var(--ivory); top: calc(var(--nav-height) + 52px); z-index: 2; border-bottom: 1px solid #dadbd2; }
+.directory[data-folded=true] .school-line th { position: static; }
+.directory[data-folded=true] { border-top: 2px solid var(--rule-dark); }
+.directory button { scroll-margin-top: calc(var(--nav-height) + 108px); }
+.school-line button { display: flex; align-items: center; width: 100%; min-height: 46px; }
+.school-line .dept-code { color: var(--rust); font-weight: 600; font-size: 14px; }
+.school-line strong { font: 700 19px/1.4 var(--song); }
+.school-line strong + span { color: var(--subtle); font-size: 12px; font-weight: 500; margin-left: 12px; }
+.school-line svg { margin: 0 19px 0 auto; color: var(--subtle); }
+.school-line [aria-expanded=false] svg { transform: rotate(-90deg); }
+.school-line button:hover { background: #f2f0e7; }
+.dept-line { cursor: pointer; }
+.dept-line td { height: 49px; border-bottom: 1px solid #e3e7e5; padding-block: 6px; }
+.dept-line:hover, .dept-line:focus-within { background: #f1f6f5; }
+.dept-line[data-selected=true] { background: #edf5f1; }
+.dept-label button { font-weight: 600; font-size: 15px; text-align: left; padding-block: 5px; }
+.dept-line:hover .dept-label button { text-decoration: underline; text-underline-offset: 3px; color: var(--first); }
+.extra-label { font-size: 11px; color: var(--rust); padding: 1px 4px; background: #f8eae0; margin-left: 5px; border-radius: 3px; white-space: nowrap; }
+.dept-line .year-coverage, .dept-line .dept-group { font-size: 13px; color: var(--subtle); }
+.dept-line small { display: block; color: var(--subtle); font-size: 11px; }
+.placement { display: flex; justify-content: center; align-items: center; }
+.placement > * { flex: 1; }
+.placement > :nth-child(2) { border-left: 1px solid #dfe6e4; }
+thead .placement { font-size: 12px; }
+.line-action button { display: grid; place-items: center; width: 31px; height: 31px; margin: auto; border: 1px solid #c3cfce; border-radius: 5px; color: var(--ocean); }
+.line-action button:hover, .line-action button[aria-pressed=true] { background: var(--ocean); border-color: var(--ocean); color: white; }
+.line-action button[aria-pressed=true]:hover { background: var(--rust); border-color: var(--rust); }
+@media (max-width:1140px) {
+  .directory .dept-code { width: 62px; }
+  .directory .seats { width: 42px; }
+  .directory .choices { width: 66px; }
+  .directory .dept-group { width: 84px; }
+  .directory .rank-result { width: 102px; }
+  .directory .year-coverage { width: 100px; }
+  .dept-line .year-coverage { font-size: 12px; }
+  .filter-line select, .rank-entry { width: 116px; }
+}
+@media (max-width:960px) {
+  .browse-layout { grid-template-columns: minmax(0,1fr); padding-top: 20px; }
+  .filter-rail { display: none; }
+  .query-tools .mobile-filter { display: flex; }
+  .filter-picker .filters { overflow-y: auto; padding: 0 18px 16px; }
+  .filters .group-ticks { display: grid; grid-template-columns: repeat(2,1fr); }
+  .group-ticks label { min-height: 40px; font-size: 13px; gap: 4px; }
+  .filters input { font-size: 16px; }
+  .filters .filter-line select, .rank-entry { width: 145px; height: 40px; }
+}
+@media (max-width:760px) {
+  .query-tools { flex-wrap: wrap; gap: 9px; }
+  .query-tools .query-field { flex: 0 0 100%; }
+  .query-tools button:not(.query-field button) { flex: 1; min-width: 0; padding-inline: 5px; }
+  .browse-layout { padding-top: 15px; }
+  .result-meta { padding: 10px 0 8px; font-size: 13px; gap: 6px; }
+  .result-meta b { font-size: 18px; }
+  .result-meta small { display: none; }
+  .directory, .directory tbody, .directory tr, .directory th, .directory td { display: block; }
+  .directory thead { display: none; }
+  .directory .school-line th { top: var(--nav-height); border-top: 1px solid var(--rule-dark); }
+  .school-line button { min-height: 43px; }
+  .school-line strong { font-size: 17px; }
+  .school-line svg { margin-right: 10px; }
+  .school-line .dept-code { width: 46px; font-size: 13px; }
+  .rank-key { display: block; color: var(--subtle); font-size: 12px; margin-bottom: 9px; }
+  .rank-key span { margin-left: 8px; }
+  .directory .dept-line {
+    display: grid;
+    grid-template-columns: auto 1fr auto 40px;
+    grid-template-areas: "name name rank action" "code group rank action" "extra extra extra action";
+    gap: 3px 8px;
+    text-align: left;
+    align-items: center;
+    padding: 10px 0 10px 6px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .directory .dept-line td { height: auto; width: auto; padding: 0; border: 0; }
+  .dept-line .dept-label { grid-area: name; }
+  .dept-line .dept-label button { padding: 0; }
+  .dept-line .dept-code { grid-area: code; }
+  .dept-line .dept-group { grid-area: group; }
+  .dept-line .dept-group small { display: inline; margin-left: 6px; }
+  .dept-line .line-action { grid-area: action; }
+  .dept-line .line-action button { width: 36px; height: 36px; }
+  .dept-line .rank-result { grid-area: rank; text-align: center; min-width: 86px; }
+  .dept-line .placement > * { min-width: 40px; }
+  .dept-line .seats, .dept-line .choices, .dept-line .year-coverage { grid-row: 3; font-size: 12px; color: var(--subtle); }
+  .dept-line .seats { grid-column: 1; }
+  .dept-line .choices { grid-column: 2; }
+  .dept-line .seats::after { content: ' 名'; }
+  .dept-line .choices::before { content: '可填 '; }
+  .dept-line .choices::after { content: ' 志願'; }
+  .dept-line .year-coverage { grid-column: 3; text-align: center; }
+}
+@media (max-width:375px) {
+  .filters .group-ticks { grid-template-columns: 1fr; }
+  .directory .dept-line { padding-left: 0; column-gap: 4px; }
+  .dept-line .year-coverage { max-width: 86px; }
+}

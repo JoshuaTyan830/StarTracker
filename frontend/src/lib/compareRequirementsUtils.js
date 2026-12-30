@@ -1,7 +1,7 @@
 import {
   compactPracticalRows,
   compactRequirementRows,
-} from './historyUtils';
+} from './historyUtils.js';
 
 /** 學測檢定科目慣用排序 */
 const GSAT_SUBJECT_ORDER = [
@@ -41,43 +41,14 @@ export function getRequirementColorLevel(label, subject = '') {
   return 'plain';
 }
 
-const LEVEL_BADGE_CLASS = {
-  top: 'bg-red-100 text-red-900 ring-1 ring-red-300/80 font-bold',
-  front: 'bg-orange-100 text-orange-900 ring-1 ring-orange-300/80 font-semibold',
-  mid: 'bg-yellow-100 text-yellow-900 ring-1 ring-yellow-400/70 font-semibold',
-  back: 'bg-lime-100 text-lime-900 ring-1 ring-lime-400/70 font-medium',
-  base: 'bg-green-100 text-green-900 ring-1 ring-green-300/70 font-medium',
-  plain: 'bg-gray-100 text-gray-800 ring-1 ring-gray-200/80 font-medium',
-  none: '',
-};
-
-/** 色塊標籤（比純文字色更易辨識） */
-export function requirementLabelBadgeClass(label, subject = '') {
-  const level = getRequirementColorLevel(label, subject);
-  const tone = LEVEL_BADGE_CLASS[level] ?? LEVEL_BADGE_CLASS.plain;
-  return `inline-block max-w-full px-2 py-0.5 rounded-md text-xs leading-snug ${tone}`;
-}
-
-/** @deprecated 請改用 requirementLabelBadgeClass */
-export function standardToneClass(standard) {
-  return requirementLabelBadgeClass(standard ? `${standard}` : '', '');
-}
-
-export function requirementLabelToneClass(label, subject = '') {
-  return requirementLabelBadgeClass(label, subject);
-}
-
-/** 名額／錄取列：兩種檢視模式共用高度 */
-export const QUOTA_ROW_CELL_CLASS =
-  'py-2.5 px-2 text-xs text-gray-600 text-center bg-gray-50/40 border-b border-gray-100 leading-snug min-h-[2.35rem] flex items-center justify-center tabular-nums';
-
 export function formatQuotaAdmittedLine(data) {
   if (!data) return null;
   const quota = data.quota != null && data.quota !== '' ? data.quota : '—';
   if (data.phase === 'prospectus') return `名額 ${quota} · 結果待公布`;
   const admitted =
     data.admitted_total ?? data.admitted ?? '—';
-  return `名額 ${quota} · 錄取 ${admitted}`;
+  const stage = data.group === '第八類學群' ? '通過篩選' : '錄取';
+  return `名額 ${quota} · ${stage} ${admitted}`;
 }
 
 /**

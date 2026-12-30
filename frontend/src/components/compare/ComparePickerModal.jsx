@@ -1,92 +1,51 @@
 import { useMemo, useState } from 'react';
 import { matchesDepartmentEntry } from '../../lib/deptSearchUtils';
-
-const RESULTS_MIN_H = 'min-h-[18rem]';
+import { Icon, Modal, SearchField } from '../Controls';
 
 export default function ComparePickerModal({
-  onClose,
-  departmentIndex,
-  compareKeys,
-  canAdd,
-  onSelect,
+  onClose, departmentIndex, compareKeys, onSelect, referenceYear, inline = false,
 }) {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [query, setQuery] = useState('');
+  const list = useMemo(() => {
+    const results = departmentIndex.filter(entry =>
+      !compareKeys.has(entry.key) && matchesDepartmentEntry(entry, query.trim()));
+    // Retain discontinued departments for lookups, but place this year's results first.
+    return results.sort((a, b) => Number(!!b.byYear[referenceYear]) - Number(!!a.byYear[referenceYear]));
+  }, [departmentIndex, query, compareKeys, referenceYear]);
 
-  const results = useMemo(() => {
-    const term = searchTerm.trim();
-    const list = departmentIndex.filter((entry) => {
-      if (compareKeys.has(entry.key)) return false;
-      return matchesDepartmentEntry(entry, term);
-    });
-    return list.slice(0, 80);
-  }, [departmentIndex, searchTerm, compareKeys]);
-
-  return (
-    <div
-      className="fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-start z-50 p-4 pt-10 sm:pt-14 overflow-y-auto"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[min(85vh,calc(100vh-3.5rem))] flex flex-col overflow-hidden shrink-0"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="px-5 py-4 border-b border-gray-200 flex justify-between items-center shrink-0">
-          <h2 className="text-lg font-bold text-gray-800">搜尋並加入校系</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 text-gray-400 hover:text-red-500 rounded-lg font-bold"
-          >
-            ✕
-          </button>
-        </div>
-
-        <div className="p-4 border-b border-gray-100 shrink-0">
-          <input
-            type="text"
-            autoFocus
-            placeholder="搜尋校系簡稱、全名或代碼（如台大資管）"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-          />
-          {!canAdd && (
-            <p className="text-xs text-amber-600 mt-2">比對清單已滿，請先移除一個校系。</p>
-          )}
-        </div>
-
-        <ul className={`overflow-y-auto flex-1 p-2 ${RESULTS_MIN_H}`}>
-          {results.length === 0 ? (
-            <li className="text-center text-gray-400 text-sm py-10">
-              {searchTerm ? '找不到符合的校系' : '輸入關鍵字開始搜尋'}
-            </li>
-          ) : (
-            results.map((entry) => {
-              const dept = entry.displayDept;
-              return (
-                <li key={entry.key}>
-                  <button
-                    type="button"
-                    disabled={!canAdd}
-                    onClick={() => {
-                      onSelect(entry.anchor);
-                      onClose();
-                    }}
-                    className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                  >
-                    <span className="text-[10px] font-mono text-blue-600 font-bold">
-                      {dept.dept_id}
-                    </span>
-                    <p className="text-sm font-semibold text-gray-800">
-                      {dept.school_name} · {dept.dept_name}
-                    </p>
-                  </button>
-                </li>
-              );
-            })
-          )}
-        </ul>
-      </div>
+  const content = <>
+    <SearchField value={query} onChange={setQuery} placeholder="搜尋校系簡稱、全名或代碼（如台大資管）" autoFocus={!inline} />
+    <div className="picker-caption" role="status">
+      {list.length > 80 ? '列出前 80 筆，可輸入校名或系名縮小範圍' : '找到 ' + list.length + ' 筆校系'}
     </div>
+    <ul className="picker-list">
+      {list.slice(0, 80).map(entry => {
+        const dept = entry.displayDept;
+        return (
+          <li key={entry.key}>
+            <button onClick={() => { onSelect(entry.anchor); onClose(); }}>
+              <span className="dept-code">{dept.dept_id}</span>
+              <span>{dept.school_name}
+                {!entry.byYear[referenceYear] && <small>最近招生 {entry.years[0]} 學年</small>}
+              </span>
+              <strong>{dept.dept_name}</strong>
+              <Icon name="plus" />
+            </button>
+          </li>
+        );
+      })}
+      {!list.length && <li className="no-results">{departmentIndex.length ? '試試其他系名、校名或代碼' : '校系資料載入中…'}</li>}
+    </ul>
+  </>;
+
+  if (inline) return (
+    <section className="compare-start">
+      <div>
+        <h2>搜尋並加入校系</h2>
+        <p>選好校系後，可以並排查看校排趨勢、檢定標準與比序項目。</p>
+      </div>
+      <div>{content}</div>
+    </section>
   );
+  return <Modal className="compare-picker" title="加入校系" onClose={onClose}>{content}</Modal>;
 }

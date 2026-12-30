@@ -11,8 +11,8 @@
   overflow: hidden;
   border-radius: 8px;
   box-shadow: 0 14px 54px #0726372e;
-  background: #fffefa;
-  color: #203847;
+  background: var(--paper);
+  color: var(--ink);
   font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
 }
 .dept-dialog:has(.solo) { max-width: 850px; }
@@ -28,12 +28,12 @@
 .dept-dialog a { text-decoration: underline; }
 .dept-dialog ul { list-style: disc; }
 .dept-dialog .new-view {
-  --red: #9e432d;
-  --line: #dcded9;
-  --serif: "Songti TC","Noto Serif TC","PMingLiU",serif;
+  --red: var(--rust);
+  --line: var(--rule);
+  --serif: var(--song);
   display: flex;
   flex-direction: column;
-  background: #fffefa;
+  background: var(--paper);
   height: 100%;
   width: 100%;
   overflow: hidden;
@@ -76,7 +76,7 @@
   padding: 18px clamp(22px,2.1vw,34px) 28px;
   overscroll-behavior: contain;
 }
-.dept-dialog .guide { background: #faf8f1; border-right: 1px solid #d7d9d3; }
+.dept-dialog .guide { background: var(--ivory); border-right: 1px solid #d7d9d3; }
 .dept-dialog .past { background: white; }
 .dept-dialog .lead { min-height: 39px; border-bottom: 1.5px solid #304d5b; padding-bottom: 8px; }
 .dept-dialog .lead h3 b { color: var(--red); font: 600 28px/1 Georgia,serif; letter-spacing: -.035em; }

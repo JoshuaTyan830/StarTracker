@@ -8,20 +8,20 @@ import {
   getDisplayDeptForYear,
   getHistoricalData,
 } from '../lib/deptUtils';
-import { buildRankSeriesForRound } from '../lib/historyUtils';
-import { compareColor } from '../lib/compareColors';
+import { buildComparison } from '../lib/compareHistory';
+import { PageHeading } from '../components/Controls';
+import { MAX_COMPARE } from '../lib/constants';
+import '../components/compare/comparison.css';
 import { fetchYearData } from '../lib/starDataApi';
 import { useGsatStats } from '../hooks/useGsatStats';
 import CompareSidebar from '../components/compare/CompareSidebar';
 import CompareChartPanel from '../components/compare/CompareChartPanel';
 import ComparePickerModal from '../components/compare/ComparePickerModal';
 import CompareHistoricalPanel from '../components/compare/CompareHistoricalPanel';
-import { PAGE_SHELL_COMPARE } from '../lib/constants';
-import { clearCompareStorage } from '../lib/compareStore';
 
 export default function ComparePage({ starData, compare }) {
   const [showPicker, setShowPicker] = useState(false);
-  const [round, setRound] = useState(1);
+  const [stage, setStage] = useState('一輪');
   const [hoveredKey, setHoveredKey] = useState(null);
   const [detailAnchor, setDetailAnchor] = useState(null);
 
@@ -31,12 +31,13 @@ export default function ComparePage({ starData, compare }) {
     yearCache,
     setYearCache,
     manifestSchoolNames,
+    manifestStats,
     ensureYearsForAnchors,
     yearCacheRef,
     inflightRef,
   } = starData;
 
-  const { items, remove, add, canAdd } = compare;
+  const { items, remove, add, canAdd, clear } = compare;
   const { stats: gsatStats } = useGsatStats();
 
   useEffect(() => {
@@ -73,31 +74,14 @@ export default function ComparePage({ starData, compare }) {
     [items]
   );
 
-  const chartSeries = useMemo(() => {
-    return items
-      .map((item, index) => ({ item, colorIndex: index }))
-      .filter(({ item }) => item?.anchor?.dept_id)
-      .map(({ item, colorIndex }) => {
-        const historical = getHistoricalData(
-          yearCache,
-          availableYears,
-          item.anchor
-        );
-        const points = buildRankSeriesForRound(historical, round);
-        return {
-          key: item.key,
-          label: item.label,
-          anchor: item.anchor,
-          color: compareColor(colorIndex),
-          points,
-        };
-      });
-  }, [items, yearCache, availableYears, round]);
-
-  const chartTitle =
-    round === 2
-      ? '在校學業 · 第二輪比序 (%)'
-      : '在校學業 · 第一輪比序 (%)';
+  const years = useMemo(() => availableYears.filter(year => yearCache[year])
+    .sort((a, b) => Number(b) - Number(a)), [availableYears, yearCache]);
+  const guideYears = useMemo(() => years.filter(year =>
+    manifestStats?.[year]?.phase === 'prospectus' || yearCache[year]?.[0]?.phase === 'prospectus'
+  ), [manifestStats, years, yearCache]);
+  const model = useMemo(() => buildComparison(items, departmentIndex, years, guideYears),
+    [items, departmentIndex, years, guideYears]);
+  const activeStage = model.stages.some(option => option.id === stage) ? stage : model.stages[0]?.id;
 
   useEffect(() => {
     if (!detailAnchor) return undefined;
@@ -167,63 +151,32 @@ export default function ComparePage({ starData, compare }) {
       }
     : detailAnchor;
 
+  const openDept = ({ anchor }) => setDetailAnchor(anchor);
+
   return (
-    <div className={`${PAGE_SHELL_COMPARE} py-4`}>
-      <header className="mb-4">
-        <h1 className="text-2xl font-bold text-gray-900">校系比對</h1>
-        <p className="text-gray-600 text-sm mt-0.5">
-          並列比較多個校系歷年在校學業門檻與分發比序結果
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            clearCompareStorage();
-            window.location.reload();
-          }}
-          className="mt-2 text-xs text-gray-400 hover:text-violet-600 underline"
-        >
-          頁面異常？清除比對快取並重整
-        </button>
-      </header>
-
-      <div className="flex gap-3 sm:gap-4 items-stretch min-h-[28rem] h-[32rem] max-h-[56vh]">
-        <CompareSidebar
-          items={items}
-          onAddClick={() => setShowPicker(true)}
-          onRemove={remove}
-          canAdd={canAdd}
-          hoveredKey={hoveredKey}
-          onHoverKey={setHoveredKey}
-          onOpenDept={({ anchor }) => setDetailAnchor(anchor)}
-        />
-
-        {items.length > 0 ? (
-          <CompareChartPanel
-            title={chartTitle}
-            series={chartSeries}
-            round={round}
-            onRoundChange={setRound}
-            highlightKey={hoveredKey}
-          />
-        ) : (
-          <div className="flex-1 rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/50 flex items-center justify-center min-h-[22rem]">
-            <p className="text-sm text-gray-400 text-center px-6">
-              從左側加入校系開始比對
-            </p>
+    <main>
+      <PageHeading title="校系比對">
+        <strong>{availableYears.at(-1)}–{availableYears[0]}</strong> 學年度<span className="sep" />最多同時比對 {MAX_COMPARE} 個校系
+      </PageHeading>
+      <div className="sheet">
+        {items.length > 0 && <>
+          <div className="compare-layout">
+            <CompareSidebar blocks={model.blocks} onAddClick={() => setShowPicker(true)}
+              onRemove={remove} canAdd={canAdd} hoveredKey={hoveredKey}
+              onHoverKey={setHoveredKey} onOpenDept={openDept} />
+            <CompareChartPanel model={model} stage={activeStage} onStageChange={setStage}
+              highlightKey={hoveredKey} onHoverKey={setHoveredKey} loading={years.length < availableYears.length} />
           </div>
-        )}
+          <CompareHistoricalPanel blocks={model.blocks} years={years} guideYears={guideYears} onOpenDept={openDept} />
+          <footer className="compare-footer">
+            <button onClick={() => { if (window.confirm('清空比對清單？')) clear(); }}>清空比對清單</button>
+          </footer>
+        </>}
+        {!items.length && starData.loadError && <p className="warning">{starData.loadError}</p>}
+        {(!items.length || showPicker) && <ComparePickerModal
+          inline={!items.length} onClose={() => setShowPicker(false)} referenceYear={referenceYear}
+          departmentIndex={departmentIndex} compareKeys={compareKeys} onSelect={add} />}
       </div>
-
-      {items.length > 0 && (
-        <div className="mt-4">
-          <CompareHistoricalPanel
-            items={items}
-            yearCache={yearCache}
-            availableYears={availableYears}
-            onOpenDept={({ anchor }) => setDetailAnchor(anchor)}
-          />
-        </div>
-      )}
 
       {detailAnchor && (
         <HistoryModal
@@ -239,16 +192,6 @@ export default function ComparePage({ starData, compare }) {
           gsatStats={gsatStats}
         />
       )}
-
-      {showPicker && (
-        <ComparePickerModal
-          onClose={() => setShowPicker(false)}
-          departmentIndex={departmentIndex}
-          compareKeys={compareKeys}
-          canAdd={canAdd}
-          onSelect={(anchor) => add(anchor)}
-        />
-      )}
-    </div>
+    </main>
   );
 }

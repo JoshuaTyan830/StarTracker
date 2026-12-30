@@ -1,163 +1,123 @@
-import { Fragment, useMemo } from 'react';
-import {
-  formatYearsCoverage,
-  getQuota,
-  groupBadgeClass,
-  groupEvidenceLabel,
-} from '../lib/deptUtils';
-import { groupIndexBySchool } from '../lib/historyUtils';
+import { memo, useMemo, useState } from 'react';
+import { formatYearsCoverage, getQuota, groupEvidenceLabel } from '../lib/deptUtils';
+import { findSchoolRankCriteria, groupIndexBySchool, parsePercentileValue } from '../lib/historyUtils';
+import { Icon } from './Controls';
+import './directory.css';
+
+function ResultRanks({ data }) {
+  const row = findSchoolRankCriteria(data?.criteria);
+  const first = parsePercentileValue(row?.round1 ?? row?.round1_result);
+  const second = parsePercentileValue(row?.round2 ?? row?.round2_result);
+  const screening = data?.group === '第八類學群';
+  return (
+    <span className="placement">
+      {screening && <small>篩選</small>}
+      <span className={first == null ? 'muted' : 'rank-first'}>{first == null ? '—' : first + '%'}</span>
+      {!screening && <span className={second == null ? 'muted' : 'rank-second'}>{second == null ? '—' : second + '%'}</span>}
+    </span>
+  );
+}
+
+const DepartmentRow = memo(function DepartmentRow({
+  entry, availableYears, resultYear, referenceYear, selected, onSelectEntry, onToggleCompare,
+}) {
+  const dept = entry.displayDept;
+  const evidence = groupEvidenceLabel(dept.group_source);
+  const extra = entry.is_extra_quota;
+  const action = selected ? '移出比對' : '加入比對';
+  const name = extra ? dept.dept_name.replace('【外加】', '') : dept.dept_name;
+  return (
+    <tr className="dept-line" data-selected={selected} onClick={() => onSelectEntry(entry.anchor)}>
+      <td className="dept-code">{dept.dept_id}</td>
+      <td className="dept-label">
+        <button>{name}{extra && <span className="extra-label">外加</span>}</button>
+        {!entry.byYear[referenceYear] && <small>採 {entry.years[0]} 學年資料</small>}
+      </td>
+      <td className="dept-group">{dept.group || '未知學群'}{evidence && <small>{evidence}</small>}</td>
+      <td className="seats">{getQuota(dept)}</td>
+      <td className="choices">{dept.max_choices ?? '—'}</td>
+      {resultYear && <td className="rank-result"><ResultRanks data={entry.byYear[resultYear]} /></td>}
+      <td className="year-coverage">{formatYearsCoverage(entry.years, availableYears)}</td>
+      <td className="line-action">
+        <button aria-pressed={selected} aria-label={action + ' ' + dept.school_name + ' ' + dept.dept_name}
+          title={action} onClick={e => { e.stopPropagation(); onToggleCompare(entry.anchor); }}>
+          <Icon name={selected ? 'check' : 'plus'} />
+        </button>
+      </td>
+    </tr>
+  );
+});
 
 export default function DeptTable({
-  filteredIndex,
-  availableYears,
-  referenceYear,
-  isLoadingInitial,
-  resultCount,
-  loadedYearCount,
-  isBackgroundLoading,
-  qualFilterActive,
-  onSelectEntry,
-  onToggleCompare,
-  compareKeys,
+  filteredIndex, availableYears, referenceYear, resultYear, isLoadingInitial, loadedYearCount,
+  isBackgroundLoading, onSelectEntry, onToggleCompare, compareKeys, onReset,
 }) {
-  const schoolGroups = useMemo(
-    () => groupIndexBySchool(filteredIndex),
-    [filteredIndex]
-  );
+  const schoolGroups = useMemo(() => groupIndexBySchool(filteredIndex), [filteredIndex]);
+  // A previous collapse must not hide matches after searching or changing filters.
+  const [collapsed, setCollapsed] = useState(null);
+  const closed = collapsed?.index === filteredIndex ? collapsed.ids : new Set();
+  const setClosed = ids => setCollapsed({ index: filteredIndex, ids });
+  const allClosed = schoolGroups.every(group => closed.has(group.school_id));
+  function toggle(id) {
+    const next = new Set(closed);
+    if (closed.has(id)) next.delete(id);
+    else next.add(id);
+    setClosed(next);
+  }
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-      <div className="py-2.5 px-4 border-b border-gray-100 bg-gray-50 text-sm font-semibold text-gray-500 flex justify-between items-center gap-2 flex-wrap">
-        <span>
-          {isLoadingInitial
-            ? `載入 ${referenceYear} 學年度資料中...`
-            : `找到 ${resultCount} 筆校系${
-                qualFilterActive ? '（已套用檢定篩選）' : ''
-              }`}
-        </span>
-        <span className="text-xs text-gray-400 font-normal">
-          {isBackgroundLoading
-            ? `歷年資料載入中（${loadedYearCount}/${availableYears.length}）…`
-            : `已整合 ${loadedYearCount} 個學年度 · 對照 ${referenceYear}`}
-        </span>
+    <>
+      <div className="section-bar result-meta">
+        <p role="status">{isLoadingInitial ? '校系資料載入中…' : <>
+          <b>{schoolGroups.length}</b> 所大學<span className="sep" />
+          <b>{filteredIndex.length.toLocaleString()}</b> 筆校系
+        </>}</p>
+        {isBackgroundLoading && <small>載入中 {loadedYearCount}/{availableYears.length}</small>}
+        {!!schoolGroups.length && <button onClick={() => setClosed(allClosed ? new Set() : new Set(schoolGroups.map(g => g.school_id)))}>
+          <Icon name="collapse" size={16} />{allClosed ? '展開全部' : '收合全部'}
+        </button>}
       </div>
-
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="bg-gray-50/50 border-b border-gray-100">
-              <th className="py-3 px-4 text-sm font-semibold text-gray-500 whitespace-nowrap">
-                代碼
+      {resultYear && !allClosed && <p className="rank-key">
+        {resultYear} 校排<span className="rank-first">一輪</span><span className="rank-second">二輪</span>，第八類另標篩選
+      </p>}
+      <table className="directory" data-folded={allClosed} aria-label="校系招生資料">
+        {!allClosed && <thead><tr>
+          <th className="dept-code">代碼</th>
+          <th className="dept-label">系所名稱</th>
+          <th className="dept-group">學群</th>
+          <th className="seats">名額</th>
+          <th className="choices">可填志願</th>
+          {resultYear && <th className="rank-result">
+            {resultYear} 校排
+            <span className="placement"><span className="rank-first">一輪</span><span className="rank-second">二輪</span></span>
+          </th>}
+          <th className="year-coverage">歷年資料</th>
+          <th className="line-action">比對</th>
+        </tr></thead>}
+        {schoolGroups.map(({ school_id: id, school_name: name, entries }) => (
+          <tbody key={id}>
+            <tr className="school-line">
+              <th scope="rowgroup" colSpan={resultYear ? 8 : 7}>
+                <button onClick={() => toggle(id)} aria-expanded={!closed.has(id)}>
+                  <span className="dept-code">{id}</span>
+                  <strong>{name}</strong>
+                  <span>{entries.length} 筆</span>
+                  <Icon name="down" />
+                </button>
               </th>
-              <th className="py-3 px-4 text-sm font-semibold text-gray-500 whitespace-nowrap">
-                系所名稱
-              </th>
-              <th className="py-3 px-4 text-sm font-semibold text-gray-500 whitespace-nowrap">
-                學群
-              </th>
-              <th className="py-3 px-4 text-sm font-semibold text-gray-500 whitespace-nowrap text-center">
-                招生名額
-              </th>
-              <th className="py-3 px-4 text-sm font-semibold text-gray-500 whitespace-nowrap text-center">
-                可填志願數
-              </th>
-              <th className="py-3 px-4 text-sm font-semibold text-gray-500 whitespace-nowrap text-center">
-                歷年資料
-              </th>
-              {onToggleCompare && (
-                <th className="py-3 px-2 text-sm font-semibold text-gray-500 w-14 text-center">
-                  比對
-                </th>
-              )}
             </tr>
-          </thead>
-          <tbody>
-            {schoolGroups.map((group) => (
-              <Fragment key={group.school_id}>
-                <tr className="bg-blue-50/90 border-y border-blue-100/80">
-                  <td colSpan={onToggleCompare ? 7 : 6} className="py-3.5 px-4">
-                    <span className="font-mono text-sm font-semibold text-blue-600/90 mr-3">
-                      {group.school_id}
-                    </span>
-                    <span className="text-base sm:text-lg font-extrabold text-blue-900 tracking-tight">
-                      {group.school_name}
-                    </span>
-                  </td>
-                </tr>
-                {group.entries.map((entry) => {
-                  const dept = entry.displayDept;
-                  return (
-                    <tr
-                      key={entry.key}
-                      onClick={() => onSelectEntry(entry.anchor)}
-                      className="border-b border-gray-50 hover:bg-blue-50 cursor-pointer transition-colors"
-                    >
-                      <td className="py-2.5 px-4 text-gray-500 font-mono text-sm pl-6">
-                        {dept.dept_id}
-                      </td>
-                      <td className="py-2.5 px-4 font-bold text-gray-800 text-sm">
-                        {dept.dept_name}
-                      </td>
-                      <td className="py-2.5 px-4 whitespace-nowrap">
-                        <span
-                          className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold whitespace-nowrap ${groupBadgeClass(dept.group)}`}
-                        >
-                          {dept.group || '未知學群'}
-                        </span>
-                        <small className="block text-[10px] text-gray-500">{groupEvidenceLabel(dept.group_source)}</small>
-                      </td>
-                      <td className="py-2.5 px-4 text-gray-700 font-medium text-center text-sm">
-                        {getQuota(dept)}
-                      </td>
-                      <td className="py-2.5 px-4 text-gray-700 font-medium text-center text-sm">
-                        {dept.max_choices ?? '-'}
-                      </td>
-                      <td className="py-2.5 px-4 text-center">
-                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">
-                          {formatYearsCoverage(entry.years, availableYears)}
-                        </span>
-                      </td>
-                      {onToggleCompare && (
-                        <td className="py-2.5 px-2 text-center">
-                          <button
-                            type="button"
-                            title={
-                              compareKeys?.has(entry.key)
-                                ? '再次點擊可移出比對'
-                                : '加入比對'
-                            }
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onToggleCompare(entry.anchor);
-                            }}
-                            className={`w-8 h-8 rounded-lg text-sm font-bold transition-colors border ${
-                              compareKeys?.has(entry.key)
-                                ? 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-200 hover:text-gray-600'
-                                : 'bg-violet-600 text-white border-violet-600 hover:bg-violet-700'
-                            }`}
-                          >
-                            {compareKeys?.has(entry.key) ? '✓' : '+'}
-                          </button>
-                        </td>
-                      )}
-                    </tr>
-                  );
-                })}
-              </Fragment>
-            ))}
-            {!isLoadingInitial && filteredIndex.length === 0 && (
-              <tr>
-                <td
-                  colSpan={onToggleCompare ? 7 : 6}
-                  className="p-8 text-center text-gray-400"
-                >
-                  找不到符合條件的校系
-                </td>
-              </tr>
+            {!closed.has(id) && entries.map(entry =>
+              <DepartmentRow key={entry.key} entry={entry} resultYear={resultYear}
+                availableYears={availableYears} referenceYear={referenceYear}
+                onSelectEntry={onSelectEntry} onToggleCompare={onToggleCompare} selected={compareKeys.has(entry.key)} />
             )}
           </tbody>
-        </table>
-      </div>
-    </div>
+        ))}
+      </table>
+      {!isLoadingInitial && !filteredIndex.length && <div className="no-results">
+        <h2>找不到符合條件的校系</h2>
+        <button onClick={onReset}>清除搜尋與篩選條件</button>
+      </div>}
+    </>
   );
 }

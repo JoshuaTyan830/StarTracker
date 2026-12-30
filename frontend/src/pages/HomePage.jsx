@@ -1,11 +1,11 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
+import { Icon, Modal, PageHeading, SearchField, Switch } from '../components/Controls';
 import ActiveFilterBar from '../components/ActiveFilterBar';
 import DeptTable from '../components/DeptTable';
 import FilterModal from '../components/FilterModal';
 import HistoryModal from '../components/HistoryModal';
 import ScoreInputPanel from '../components/ScoreInputPanel';
 import {
-  PAGE_SHELL_HOME,
   PRESENCE_FILTER_ALL,
   QUOTA_FILTER_ALL,
   QUOTA_FILTER_EXTRA,
@@ -14,6 +14,7 @@ import {
 import {
   buildDepartmentIndex,
   buildGroupOptions,
+  getGroupLabel,
   buildSchoolNameRegistry,
   buildSchoolOptionsFromIndex,
   deptIndexKey,
@@ -140,14 +141,20 @@ export default function HomePage({ starData, compare }) {
   const loadedYearCount = availableYears.filter((y) => yearCache[y]).length;
   const isBackgroundLoading = loadedYearCount < availableYears.length;
 
+  const prospectusOnly = yearCache[referenceYear]?.[0]?.phase === 'prospectus' || manifestStats?.[referenceYear]?.phase === 'prospectus';
+  const listedDepartments = useMemo(
+    () => prospectusOnly ? departmentIndex.filter(entry => entry.byYear[referenceYear]) : departmentIndex,
+    [departmentIndex, prospectusOnly, referenceYear]
+  );
+
   const groupOptions = useMemo(
-    () => buildGroupOptions(departmentIndex.map((e) => e.displayDept)),
-    [departmentIndex]
+    () => buildGroupOptions(listedDepartments.map((e) => e.displayDept)),
+    [listedDepartments]
   );
 
   const schoolOptions = useMemo(
-    () => buildSchoolOptionsFromIndex(departmentIndex, schoolNameRegistry),
-    [departmentIndex, schoolNameRegistry]
+    () => buildSchoolOptionsFromIndex(listedDepartments, schoolNameRegistry),
+    [listedDepartments, schoolNameRegistry]
   );
 
   // Do not discard saved filters while older school years are still loading.
@@ -177,7 +184,6 @@ export default function HomePage({ starData, compare }) {
 
   const unknownGroupPct = manifestStats?.[referenceYear]?.unknown_group_pct ?? 0;
 
-  const prospectusOnly = yearCache[referenceYear]?.[0]?.phase === 'prospectus' || manifestStats?.[referenceYear]?.phase === 'prospectus';
   const rank = prospectusOnly ? parseSchoolRank(schoolRank) : null;
   const invalidRank = prospectusOnly && schoolRank !== '' && rank === null;
   const qualFilterActive =
@@ -198,8 +204,7 @@ export default function HomePage({ starData, compare }) {
 
   const browseFilteredIndex = useMemo(() => {
     const term = searchTerm.trim();
-    return departmentIndex.filter((entry) => {
-      if (prospectusOnly && !entry.byYear[referenceYear]) return false;
+    return listedDepartments.filter((entry) => {
       if (rank !== null && !meetsSchoolRankLimit(entry.byYear[referenceYear], rank)) return false;
       if (presenceYear !== PRESENCE_FILTER_ALL && !entry.byYear[presenceYear]) {
         return false;
@@ -221,9 +226,8 @@ export default function HomePage({ starData, compare }) {
       return matchSearch && matchGroup;
     });
   }, [
-    departmentIndex,
+    listedDepartments,
     rank,
-    prospectusOnly,
     referenceYear,
     searchTerm,
     selectedGroupIds,
@@ -299,204 +303,149 @@ export default function HomePage({ starData, compare }) {
       }
     : selectedAnchor;
 
-  return (
-    <div className={`${PAGE_SHELL_HOME} py-8`}>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900 leading-tight">
-          繁星校系資料庫
-          <span className="font-normal text-gray-400"> · </span>
-          <span className="font-semibold text-gray-600">歷年比序查詢</span>
-        </h1>
-        {yearRangeLabel && (
-          <p className="text-sm text-gray-400 mt-1">資料涵蓋 {yearRangeLabel} 學年度</p>
-        )}
+  const [schoolPicker, setSchoolPicker] = useState(false);
+  const resultYear = prospectusOnly
+    ? availableYears.find(year => Number(year) < Number(referenceYear) &&
+        manifestStats?.[year]?.phase !== 'prospectus' && yearCache[year]?.[0]?.phase !== 'prospectus')
+    : referenceYear;
 
-        <div className="flex flex-col sm:flex-row gap-4 sm:items-center mt-4">
-          <label className="flex items-center gap-2 text-sm text-gray-600 shrink-0">
-            <span className="font-medium whitespace-nowrap">簡章對照學年</span>
-            <select
-              value={referenceYear}
-              onChange={(e) => setReferenceYear(e.target.value)}
-              className="px-3 py-2 border border-gray-200 rounded-xl bg-white text-sm font-bold text-gray-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              {availableYears.map((year) => (
-                <option key={year} value={year}>
-                  {year} 學年度
-                </option>
-              ))}
-            </select>
+  function clearFilters() {
+    setSelectedGroupIds(new Set());
+    setSelectedSchoolIds(new Set());
+    setPresenceYear(PRESENCE_FILTER_ALL);
+    setQualFilterEnabled(false);
+    setSchoolRank('');
+    setQuotaFilter(QUOTA_FILTER_ALL);
+  }
+
+  function toggleFilter(setSelection, item) {
+    setSelection(previous => {
+      const next = new Set(previous);
+      if (next.has(item)) next.delete(item);
+      else next.add(item);
+      return next;
+    });
+  }
+
+  const controls = (
+    <div className="filters">
+      <label className="filter-line">對照學年
+        <select value={referenceYear} onChange={e => setReferenceYear(e.target.value)}>
+          {availableYears.map(year => <option key={year} value={year}>{year} 學年度</option>)}
+        </select>
+      </label>
+      {prospectusOnly ? (
+        <div>
+          <label className="filter-line">我的校排
+            <span className="rank-entry">前
+              <input inputMode="numeric" aria-label="我的全校排名前百分之幾" aria-describedby="rank-help"
+                placeholder="例 10" value={schoolRank} aria-invalid={invalidRank}
+                onChange={e => setSchoolRank(e.target.value)} />
+              %
+            </span>
           </label>
-          <p className="text-xs text-gray-400">
-            {prospectusOnly ? "主表僅顯示該學年度簡章列出的招生名額。" : "主表優先顯示對照年度資料，缺少時採用最近有資料的學年。"}
+          <p id="rank-help" role="status" className={invalidRank ? 'invalid' : ''}>
+            {invalidRank ? '請輸入 1 至 100 的整數，尚未套用校排篩選。'
+              : rank ? '已依簡章校排門檻篩選。' : '依簡章的校排門檻篩選。'}
+            學測檢定待 {referenceYear} 學年度五標公布後開放。
           </p>
         </div>
-      </div>
-
-      {loadError && !yearCache[referenceYear] && (
-        <div className="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm">
-          載入失敗：{loadError}（請確認已執行{' '}
-          <code className="font-mono">
-            python scripts/run_pipeline.py --from copy --all
-          </code>
-          ）
+      ) : <ScoreInputPanel userScores={userScores} onChange={setUserScores} qualFilterEnabled={qualFilterEnabled}
+        onQualFilterChange={setQualFilterEnabled} passCount={qualPassCount}
+        totalCount={browseFilteredIndex.length} qualFilterActive={qualFilterActive} />}
+      <fieldset>
+        <legend>名額類型</legend>
+        <Switch label="名額類型" value={quotaFilter} onChange={setQuotaFilter} options={[
+          { id: QUOTA_FILTER_ALL, label: '全部' },
+          { id: QUOTA_FILTER_REGULAR, label: '一般生' },
+          { id: QUOTA_FILTER_EXTRA, label: '外加名額' },
+        ]} />
+      </fieldset>
+      <div className="groups-filter">
+        <div className="section-bar">
+          <h3>學群</h3>
+          <button onClick={() => setSelectedGroupIds(new Set(groupOptions))}>全選</button>
+          <button onClick={() => setSelectedGroupIds(new Set())}>清除</button>
         </div>
-      )}
-
-      <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-col gap-3">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <input
-            type="text"
-            placeholder="搜尋校系簡稱、全名或代碼（如台大資管）"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="flex-1 p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
-          />
-          <button
-            type="button"
-            onClick={() => setShowFilterModal(true)}
-            className="px-5 py-3 border border-gray-200 rounded-xl bg-white font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors flex items-center justify-center gap-2 shrink-0"
-          >
-            ⚙️ 篩選條件
-            {selectedFilterItemCount > 0 && (
-              <span className="px-2 py-0.5 text-xs font-bold text-white bg-blue-600 rounded-full">
-                {selectedFilterItemCount}
-              </span>
-            )}
-          </button>
-        </div>
-        <ActiveFilterBar
-          presenceYear={presenceYear}
-          selectedGroupIds={selectedGroupIds}
-          selectedSchoolIds={selectedSchoolIds}
-          schoolOptions={schoolOptions}
-          qualFilterActive={qualFilterActive}
-          referenceYear={referenceYear}
-          rank={rank}
-          onClearRank={() => setSchoolRank('')}
-          onClearQualFilter={() => setQualFilterEnabled(false)}
-          quotaFilter={quotaFilter}
-          onClearQuotaFilter={() => setQuotaFilter(QUOTA_FILTER_ALL)}
-          onClearYear={() => setPresenceYear(PRESENCE_FILTER_ALL)}
-          onRemoveGroup={(group) =>
-            setSelectedGroupIds((prev) => {
-              const next = new Set(prev);
-              next.delete(group);
-              return next;
-            })
-          }
-          onRemoveSchool={(schoolId) =>
-            setSelectedSchoolIds((prev) => {
-              const next = new Set(prev);
-              next.delete(schoolId);
-              return next;
-            })
-          }
-          onClearAll={() => {
-            setSelectedGroupIds(new Set());
-            setSelectedSchoolIds(new Set());
-            setPresenceYear(PRESENCE_FILTER_ALL);
-            setQualFilterEnabled(false);
-            setSchoolRank('');
-            setQuotaFilter(QUOTA_FILTER_ALL);
-          }}
-        />
-      </div>
-
-      <div className="mb-6">
-        {prospectusOnly ? (
-          <div className="rounded-xl border border-violet-100 bg-violet-50 px-4 py-3 text-sm text-violet-950">
-            <label className="flex flex-wrap items-center gap-2 font-semibold">
-              我的全校排名前
-              <input type="text" inputMode="numeric" value={schoolRank}
-                placeholder="例 23" onChange={(e) => setSchoolRank(e.target.value)}
-                aria-invalid={invalidRank} aria-describedby="rank-help"
-                className="w-16 rounded-lg border border-violet-200 bg-white px-2 py-1.5 text-center focus:outline-violet-500"
-              />
-              %
+        <div className="group-ticks">
+          {groupOptions.map(group => (
+            <label key={group}>
+              <input type="checkbox" checked={selectedGroupIds.has(group)}
+                onChange={() => toggleFilter(setSelectedGroupIds, group)} />
+              {getGroupLabel(group)}
             </label>
-            <p id="rank-help" className="mt-1.5 text-xs">
-              {invalidRank ? '請輸入 1 至 100 的整數，目前未套用校排篩選。' :
-                rank !== null ? '僅顯示符合校排門檻的招生管道。' : '填入排名即可依簡章校排門檻篩選。'}
-              {' '}學測檢定待 {referenceYear} 學年度五標公布後開放。
-            </p>
-          </div>
-        ) : <ScoreInputPanel
-          userScores={userScores}
-          onChange={setUserScores}
-          qualFilterEnabled={qualFilterEnabled}
-          onQualFilterChange={setQualFilterEnabled}
-          referenceYear={referenceYear}
-          passCount={qualPassCount}
-          totalCount={browseFilteredIndex.length}
-          qualFilterActive={qualFilterActive}
-        />}
-      </div>
-
-      {unknownGroupPct > 0 && (
-        <div className="mb-4 p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-sm">
-          {referenceYear} 學年度有 {unknownGroupPct}% 校系未能對照學群（顯示為「未知學群」），以全部學群瀏覽仍可搜尋。
+          ))}
         </div>
-      )}
+      </div>
+      <label className="filter-line">招生學年
+        <select value={presenceYear} onChange={e => setPresenceYear(e.target.value)}>
+          <option value={PRESENCE_FILTER_ALL}>不限學年</option>
+          {availableYears.map(year => <option key={year} value={year}>{year} 學年度</option>)}
+        </select>
+      </label>
+      <p>{prospectusOnly ? '只列出 ' + referenceYear + ' 學年度簡章中的校系。' : '若對照學年未招生，列出最近有資料的學年。'}
+        {presenceYear !== PRESENCE_FILTER_ALL && '另限 ' + presenceYear + ' 學年度也有招生的校系。'}</p>
+    </div>
+  );
 
-      <DeptTable
-        filteredIndex={filteredIndex}
-        availableYears={availableYears}
-        referenceYear={referenceYear}
-        isLoadingInitial={isLoadingInitial}
-        resultCount={resultCount}
-        loadedYearCount={loadedYearCount}
-        isBackgroundLoading={isBackgroundLoading}
-        qualFilterActive={qualFilterActive}
-        onSelectEntry={setSelectedAnchor}
-        onToggleCompare={(anchor) => compare.toggle(anchor)}
-        compareKeys={compareKeys}
-      />
+  return (
+    <main>
+      <PageHeading title="繁星校系資料庫">
+        <strong>{referenceYear}</strong> 學年度{prospectusOnly ? '簡章' : '招生資料'}
+        <span className="sep" />{yearRangeLabel} 歷年查詢
+      </PageHeading>
+      <div className="sheet browse-layout">
+        <aside className="filter-rail">
+          <div className="section-bar">
+            <h2><Icon name="filter" />篩選條件</h2>
+            <button onClick={clearFilters} disabled={!selectedFilterItemCount && !invalidRank}>
+              <Icon name="clear" size={14} />重設
+            </button>
+          </div>
+          {controls}
+        </aside>
+        <section className="results" aria-label="校系列表">
+          <div className="query-tools">
+            <SearchField value={searchTerm} onChange={setSearchTerm} placeholder="搜尋校系簡稱、全名或代碼（如台大資管）" />
+            <button className="secondary" onClick={() => setSchoolPicker(true)}>
+              <Icon name="school" />選擇學校{selectedSchoolIds.size > 0 && ' (' + selectedSchoolIds.size + ')'}
+              <Icon name="down" size={15} />
+            </button>
+            <button className="primary mobile-filter" onClick={() => setShowFilterModal(true)}>
+              <Icon name="filter" />篩選條件{selectedFilterItemCount > 0 && ' (' + selectedFilterItemCount + ')'}
+            </button>
+          </div>
+          <ActiveFilterBar presenceYear={presenceYear} selectedGroupIds={selectedGroupIds}
+            selectedSchoolIds={selectedSchoolIds} schoolOptions={schoolOptions}
+            qualFilterActive={qualFilterActive} referenceYear={referenceYear}
+            rank={rank} onClearRank={() => setSchoolRank('')}
+            onClearQualFilter={() => setQualFilterEnabled(false)}
+            quotaFilter={quotaFilter} onClearQuotaFilter={() => setQuotaFilter(QUOTA_FILTER_ALL)}
+            onClearYear={() => setPresenceYear(PRESENCE_FILTER_ALL)}
+            onRemoveGroup={group => toggleFilter(setSelectedGroupIds, group)}
+            onRemoveSchool={id => toggleFilter(setSelectedSchoolIds, id)} onClearAll={clearFilters} />
+          {loadError && !yearCache[referenceYear] && <p className="warning" role="alert">
+            無法載入 {referenceYear} 學年度資料，請重新整理。{loadError}
+          </p>}
+          {unknownGroupPct > 0 && <p className="warning">
+            {referenceYear} 學年度有 {unknownGroupPct}% 校系缺少學群資料，可在「未知學群」中查詢。
+          </p>}
+          <DeptTable filteredIndex={filteredIndex} availableYears={availableYears} referenceYear={referenceYear}
+            resultYear={resultYear} isLoadingInitial={isLoadingInitial} loadedYearCount={loadedYearCount}
+            isBackgroundLoading={isBackgroundLoading} onSelectEntry={setSelectedAnchor}
+            onToggleCompare={compare.toggle} compareKeys={compareKeys}
+            onReset={() => { clearFilters(); setSearchTerm(''); }} />
+        </section>
+      </div>
 
       {showFilterModal && (
-        <FilterModal
-          onClose={() => setShowFilterModal(false)}
-          groupOptions={groupOptions}
-          selectedGroupIds={selectedGroupIds}
-          onToggleGroup={(group) =>
-            setSelectedGroupIds((prev) => {
-              const next = new Set(prev);
-              if (next.has(group)) next.delete(group);
-              else next.add(group);
-              return next;
-            })
-          }
-          onClearGroups={() => setSelectedGroupIds(new Set())}
-          onSelectAllGroups={() => setSelectedGroupIds(new Set(groupOptions))}
-          schoolOptions={schoolOptions}
-          selectedSchoolIds={selectedSchoolIds}
-          onToggleSchool={(schoolId) =>
-            setSelectedSchoolIds((prev) => {
-              const next = new Set(prev);
-              if (next.has(schoolId)) next.delete(schoolId);
-              else next.add(schoolId);
-              return next;
-            })
-          }
-          onClearSchools={() => setSelectedSchoolIds(new Set())}
-          onSelectAllSchools={() =>
-            setSelectedSchoolIds(new Set(schoolOptions.map((s) => s.school_id)))
-          }
-          presenceYear={presenceYear}
-          onPresenceYearChange={setPresenceYear}
-          availableYears={availableYears}
-          onClearAll={() => {
-            setSelectedGroupIds(new Set());
-            setSelectedSchoolIds(new Set());
-            setPresenceYear(PRESENCE_FILTER_ALL);
-            setQualFilterEnabled(false);
-            setSchoolRank('');
-            setQuotaFilter(QUOTA_FILTER_ALL);
-          }}
-          quotaFilter={quotaFilter}
-          onQuotaFilterChange={setQuotaFilter}
-          selectedFilterItemCount={selectedFilterItemCount}
-        />
+        <Modal title="篩選條件" className="filter-picker" onClose={() => setShowFilterModal(false)} footer={<>
+          <button onClick={clearFilters}>清除全部</button>
+          <button className="primary" onClick={() => setShowFilterModal(false)}>查看 {resultCount.toLocaleString()} 筆結果</button>
+        </>}>{controls}</Modal>
       )}
+      {schoolPicker && <FilterModal schoolOptions={schoolOptions} selectedSchoolIds={selectedSchoolIds}
+        onChange={setSelectedSchoolIds} onClose={() => setSchoolPicker(false)} resultCount={resultCount} />}
 
       {selectedAnchor && (
         <HistoryModal
@@ -513,6 +462,6 @@ export default function HomePage({ starData, compare }) {
           userScores={userScores}
         />
       )}
-    </div>
+    </main>
   );
 }

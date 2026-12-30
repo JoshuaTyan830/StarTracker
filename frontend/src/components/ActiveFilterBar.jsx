@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import {
-  FILTER_CHIP,
   PRESENCE_FILTER_ALL,
   QUOTA_FILTER_ALL,
 } from '../lib/constants';
@@ -45,14 +44,12 @@ export default function ActiveFilterBar({
   if (!hasFilters) return null;
 
   return (
-    <div className="flex items-center gap-2 min-w-0">
-      <span className="text-xs text-gray-400 shrink-0">已篩選：</span>
+    <div className="active-filters">
       <div className="flex-1 min-w-0 overflow-x-auto">
         <div className="flex items-center gap-2 w-max pr-1">
           {presenceYear !== PRESENCE_FILTER_ALL && (
             <FilterChip
-              label={presenceYear}
-              chipClass={FILTER_CHIP.year}
+              label={presenceYear + " 有招生"}
               onRemove={onClearYear}
             />
           )}
@@ -60,7 +57,6 @@ export default function ActiveFilterBar({
             <FilterChip
               key={group}
               label={group}
-              chipClass={FILTER_CHIP.group}
               onRemove={() => onRemoveGroup(group)}
             />
           ))}
@@ -68,24 +64,21 @@ export default function ActiveFilterBar({
             <FilterChip
               key={schoolId}
               label={schoolById.get(schoolId)?.school_name ?? schoolId}
-              chipClass={FILTER_CHIP.school}
               onRemove={() => onRemoveSchool(schoolId)}
             />
           ))}
           {rank != null && (
-            <FilterChip label={`校排前 ${rank}%`} chipClass={FILTER_CHIP.qual} onRemove={onClearRank} />
+            <FilterChip label={`校排前 ${rank}%`} onRemove={onClearRank} />
           )}
           {qualFilterActive && (
             <FilterChip
               label={`${referenceYear} 檢定篩選`}
-              chipClass={FILTER_CHIP.qual}
               onRemove={onClearQualFilter}
             />
           )}
           {quotaFilter !== QUOTA_FILTER_ALL && (
             <FilterChip
               label={quotaFilter}
-              chipClass={FILTER_CHIP.quota}
               onRemove={onClearQuotaFilter}
             />
           )}
@@ -94,7 +87,7 @@ export default function ActiveFilterBar({
       <button
         type="button"
         onClick={onClearAll}
-        className="text-xs text-gray-500 hover:text-red-600 underline shrink-0 pl-1"
+        className="text-xs shrink-0"
       >
         清除
       </button>

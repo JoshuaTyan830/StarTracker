@@ -14,10 +14,14 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen bg-gray-50 font-sans">
+      <div className="tracker">
         <AppNav
           activePage={page}
-          onNavigate={setPage}
+          onNavigate={(next) => {
+            if (next !== page) compare.dismissToast();
+            setPage(next);
+            window.scrollTo(0, 0);
+          }}
           compareCount={compare.items.length}
         />
         {page === 'home' ? (

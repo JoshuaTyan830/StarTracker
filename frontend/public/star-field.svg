@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 145" fill="none">
+  <defs>
+    <path id="spark" d="M0-10 1.6-2 8 0 1.6 2 0 10-1.6 2-8 0-1.6-2Z" fill="currentColor"/>
+    <g id="star">
+      <use href="#spark" transform="rotate(45) scale(.56)"/>
+      <use href="#spark"/>
+    </g>
+    <g id="node"><circle r="4" fill="#faf8f1"/><circle r="2.4" fill="currentColor"/></g>
+    <g id="dust" fill="#3c6170">
+      <circle cx="10" cy="40" r="1.1"/><circle cx="71" cy="19" r=".9"/><circle cx="86" cy="74" r=".7"/>
+      <circle cx="117" cy="44" r=".7"/><circle cx="94" cy="52" r="1"/><circle cx="12" cy="127" r="1.1"/>
+      <circle cx="145" cy="121" r=".75"/><circle cx="38" cy="83" r="1.2"/><circle cx="69" cy="106" r=".8"/>
+      <circle cx="58" cy="87" r=".6"/><circle cx="24" cy="54" r=".65"/><circle cx="126" cy="20" r="1"/>
+    </g>
+  </defs>
+  <g stroke="#597784" stroke-width=".7" opacity=".34">
+    <path d="M40 160 Q308-20 770 40M152 156 Q433-10 780 83M360 160 Q557 30 770 109"/>
+    <path stroke-dasharray="2 5" d="M30 128Q360-63 780 6M80 162 Q368-17 770 55M269 151 Q528 1 780 99"/>
+    <path d="M363-18Q274 32 206 164 M439-21 Q340 57 332 159M549-11Q518 48 540 155M706-15Q761 43 748 159"/>
+    <path stroke-dasharray="2 4" d="M475-12Q427 52 442 158 M625-12Q655 44 645 157"/>
+  </g>
+  <g stroke="#a77848" opacity=".56" stroke-width=".8" transform="rotate(-12 514 70)">
+    <ellipse cx="514" cy="70" rx="230" ry="45"/>
+    <ellipse cx="514" cy="70" rx="243" ry="51" stroke-dasharray="1 5"/>
+    <circle cx="323" cy="45" r="3" fill="#faf8f1"/>
+  </g>
+  <g opacity=".68"><use href="#dust"/><use href="#dust" x="150" y="3"/><use href="#dust" x="284" y="-8"/><use href="#dust" x="415" y="19"/><use href="#dust" x="540" y="-12"/><use href="#dust" x="660" y="20"/></g>
+  <g color="#325868">
+    <path d="m122 79 48 11 37-40 29 21 41-46M352 95 402 65 453 62 503 75 531 113 601 96 623 42 503 75" stroke="currentColor" stroke-width="1.2" opacity=".68"/>
+    <use href="#node" x="122" y="79"/><use href="#node" x="170" y="90"/><use href="#node" x="207" y="50"/><use href="#node" x="236" y="71"/><use href="#node" x="277" y="25"/>
+    <use href="#node" x="352" y="95"/><use href="#node" x="402" y="65"/><use href="#node" x="453" y="62"/><use href="#node" x="531" y="113"/><use href="#node" x="601" y="96"/>
+    <use href="#star" x="623" y="42"/><use href="#spark" x="350" y="27"/><use href="#star" x="690" y="94"/>
+    <use href="#spark" transform="translate(437 122) scale(.54)"/><use href="#spark" transform="translate(220 112) scale(.65)"/>
+  </g>
+  <g color="#a44c30">
+    <circle cx="503" cy="75" r="12" fill="#faf8f1"/>
+    <circle cx="503" cy="75" r="16" stroke="currentColor" opacity=".58" stroke-width=".8"/>
+    <use href="#star" transform="translate(503 75) scale(2.4)"/>
+    <use href="#star" transform="translate(275 94) scale(.78)"/>
+    <use href="#spark" transform="translate(569 19) scale(.63)"/>
+    <use href="#star" transform="translate(155 36) scale(.7)"/>
+    <use href="#spark" transform="translate(728 53) scale(.6)"/>
+  </g>
+</svg>
